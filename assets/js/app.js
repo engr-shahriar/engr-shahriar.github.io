@@ -6,7 +6,7 @@
   const $ = (s, el = document) => el.querySelector(s);
   let C = null; // site content
 
-  const BUILT_IN = ['home', 'about', 'skills', 'experience', 'services', 'portfolio', 'testimonials', 'contact'];
+  const BUILT_IN = ['home', 'about', 'skills', 'experience', 'education', 'services', 'portfolio', 'testimonials', 'contact'];
 
   /* ---------- Loading ---------- */
   async function load() {
@@ -106,19 +106,31 @@
   }
 
   /* ---------- Section blocks (used on both home and full pages) ---------- */
-  const head = (title, subtitle, more) => `
-    <div class="sec-head reveal">
-      <div><h2>${esc(title)}</h2>${subtitle ? `<p class="muted">${esc(subtitle)}</p>` : ''}</div>
-      ${more ? `<a class="link-more" href="${more}">View all ${icon('arrow')}</a>` : ''}
-    </div>`;
-  const lim = (arr, n) => (n && n > 0 ? (arr || []).slice(0, n) : (arr || []));
+  // Home shows only items with "Show on home" switched on (home !== false), up to the limit.
+  const onHome = (arr, n) => {
+    const list = (arr || []).map((it, i) => ({ ...it, _i: i })).filter(it => it.home !== false && it.featured !== false);
+    return n && n > 0 ? list.slice(0, n) : list;
+  };
+  const all = (arr) => (arr || []).map((it, i) => ({ ...it, _i: i }));
+  const head = (title, subtitle) => `
+    <div class="sec-head reveal"><div><h2>${esc(title)}</h2>${subtitle ? `<p class="muted">${esc(subtitle)}</p>` : ''}</div></div>`;
+  // Buttons under a home section (editable). Default: one "More details" button to the full page.
+  const secButtons = (opt, page) => {
+    const list = Array.isArray(opt.buttons) ? opt.buttons : [{ label: 'More details', link: '#/' + page }];
+    const html = list.filter(b => b && b.label).map((b, i) => `<a class="btn ${i ? 'btn-ghost' : 'btn-primary'}" ${linkAttrs(safeUrl(b.link) || '#/' + page)}>${esc(b.label)} ${icon('arrow')}</a>`).join('');
+    return html ? `<div class="btn-row center sec-btns reveal">${html}</div>` : '';
+  };
+  const moreLink = (href, label = 'More details') => `<a class="link-more" href="${href}">${esc(label)} ${icon('arrow')}</a>`;
+  const wrap = (inner) => `<section class="section"><div class="container">${inner}</div></section>`;
+  const briefOf = (it, ...keys) => { for (const k of keys) if (it[k]) return it[k]; return ''; };
+  const stripMd = (s) => String(s || '').replace(/^[-*#>\s]+/gm, '').replace(/\*\*|__|\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\n+/g, ' ').trim();
+  const cut = (s, n = 180) => { s = stripMd(s); return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; };
 
   const blocks = {
     about(brief, opt) {
       const a = C.about || {};
-      return `
-        <section class="section"><div class="container">
-          ${brief ? head(opt.title || a.title) : ''}
+      return wrap(`
+          ${brief ? head(opt.title || a.title, opt.subtitle) : ''}
           <div class="about-grid">
             <div class="about-media reveal">${img(a.image, C.site.name, 'ratio-4x5')}</div>
             <div class="about-text reveal">
@@ -126,104 +138,104 @@
               ${brief ? '' : `<div class="prose">${md(a.body)}</div>`}
               ${(a.facts || []).length ? `<dl class="facts">${a.facts.map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>` : ''}
               <div class="btn-row">
-                ${brief ? `<a class="btn btn-primary" href="#/about">More about me ${icon('arrow')}</a>` : `<a class="btn btn-primary" href="#/contact">Get in touch ${icon('arrow')}</a>`}
+                ${brief ? (Array.isArray(opt.buttons) ? opt.buttons : [{ label: 'More details', link: '#/about' }]).filter(b => b.label).map((b, i) => `<a class="btn ${i ? 'btn-ghost' : 'btn-primary'}" ${linkAttrs(safeUrl(b.link))}>${esc(b.label)} ${icon('arrow')}</a>`).join('') : `<a class="btn btn-primary" href="#/contact">Get in touch ${icon('arrow')}</a>`}
                 ${C.site.resumeUrl ? `<a class="btn btn-ghost" ${linkAttrs(safeUrl(C.site.resumeUrl), true)}>${icon('download')} Download CV</a>` : ''}
               </div>
             </div>
-          </div>
-        </div></section>`;
+          </div>`);
     },
     skills(brief, opt) {
       const s = C.skills || {};
-      const groups = lim(s.groups, brief ? opt.limit : 0);
-      return `
-        <section class="section"><div class="container">
-          ${brief ? head(opt.title || s.title, '', '#/skills') : ''}
+      let groups = (s.groups || []).map(g => ({ ...g, items: brief ? (g.items || []).filter(i => i.home !== false) : (g.items || []) })).filter(g => !brief || g.items.length);
+      if (brief && opt.limit > 0) groups = groups.slice(0, opt.limit);
+      return wrap(`
+          ${brief ? head(opt.title || s.title, opt.subtitle) : ''}
           <div class="grid grid-3">
             ${groups.map(g => `
               <div class="card reveal">
-                <div class="card-icon">${esc(g.icon || '★')}</div>
-                <h3>${esc(g.name)}</h3>
-                <ul class="bars">${(g.items || []).map(i => `
+                <div class="card-top"><div class="card-icon">${esc(g.icon || '★')}</div><div><h3>${esc(g.name)}</h3>${g.years ? `<span class="muted small-t">${esc(g.years)}</span>` : ''}</div></div>
+                <ul class="bars">${g.items.map(i => `
                   <li><div class="bar-label"><span>${esc(i.name)}</span>${i.level ? `<span class="muted">${+i.level}%</span>` : ''}</div>
                   ${i.level ? `<div class="bar"><span style="--w:${Math.max(0, Math.min(100, +i.level))}%"></span></div>` : ''}</li>`).join('')}
                 </ul>
               </div>`).join('')}
           </div>
           ${!brief && (s.tools || []).length ? `<h3 class="sub-title reveal">Tools I use</h3><div class="chips reveal">${s.tools.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
-        </div></section>`;
+          ${brief ? secButtons(opt, 'skills') : ''}`);
     },
     experience(brief, opt) {
       const x = C.experience || {};
-      const items = lim(x.items, brief ? opt.limit : 0);
-      const timeline = (arr, edu) => `<ol class="timeline">${arr.map(e => `
-        <li class="reveal">
-          <div class="tl-dot"></div>
-          <div class="card tl-card">
-            <div class="tl-top">
-              ${e.logo ? img(e.logo, e.company || e.school, 'tl-logo') : ''}
-              <div><h3>${esc(edu ? e.degree : e.role)}</h3>
-              <p class="muted">${esc(edu ? e.school : [e.company, e.location].filter(Boolean).join(' · '))}</p></div>
-              <span class="period">${esc([e.start, e.end].filter(Boolean).join(' – '))}</span>
-            </div>
-            ${e.description ? `<div class="prose small">${md(e.description)}</div>` : ''}
-            ${(e.tags || []).length ? `<div class="chips">${e.tags.map(t => `<span class="chip sm">${esc(t)}</span>`).join('')}</div>` : ''}
-          </div>
-        </li>`).join('')}</ol>`;
-      return `
-        <section class="section"><div class="container">
-          ${brief ? head(opt.title || x.title, '', '#/experience') : ''}
-          ${timeline(items)}
-          ${!brief && (x.education || []).length ? `<h2 class="sub-title reveal">${esc(x.educationTitle || 'Education')}</h2>${timeline(x.education, true)}` : ''}
-        </div></section>`;
+      const items = brief ? onHome(x.items, opt.limit) : all(x.items);
+      const edu = brief ? onHome((C.education || {}).items) : [];
+      return wrap(`
+          ${brief ? head(opt.title || x.title, opt.subtitle) : ''}
+          <ol class="timeline">${items.map(e => `
+            <li class="reveal" id="item-${e._i}">
+              <div class="tl-dot"></div>
+              <div class="card tl-card">
+                <div class="tl-top">
+                  ${e.logo ? img(e.logo, e.company, 'tl-logo') : ''}
+                  <div><h3>${esc(e.role)}</h3><p class="muted">${esc([e.company, e.location].filter(Boolean).join(' · '))}</p></div>
+                  <span class="period">${esc([e.start, e.end].filter(Boolean).join(' – '))}</span>
+                </div>
+                ${brief
+                  ? `<p class="muted small-t mt">${esc(cut(briefOf(e, 'brief', 'keyRole', 'description')))}</p><div class="card-foot">${moreLink('#/experience/' + e._i)}</div>`
+                  : `${e.keyRole ? `<p class="key-role">${esc(e.keyRole)}</p>` : ''}${e.description ? `<div class="prose small">${md(e.description)}</div>` : ''}`}
+                ${(e.tags || []).length ? `<div class="chips">${e.tags.map(t => `<span class="chip sm">${esc(t)}</span>`).join('')}</div>` : ''}
+              </div>
+            </li>`).join('')}</ol>
+          ${edu.length ? `<h3 class="sub-title reveal">${esc((C.education || {}).title || 'Education')}</h3><div class="grid grid-3">${edu.map(e => eduCard(e, true)).join('')}</div>` : ''}
+          ${brief ? secButtons(opt, 'experience') : ''}`);
+    },
+    education(brief, opt) {
+      const x = C.education || {};
+      const items = brief ? onHome(x.items, opt.limit) : all(x.items);
+      return wrap(`${brief ? head(opt.title || x.title, opt.subtitle) : ''}<div class="grid grid-3">${items.map(e => eduCard(e, brief)).join('')}</div>${brief ? secButtons(opt, 'education') : ''}`);
     },
     services(brief, opt) {
       const s = C.services || {};
-      const items = lim(s.items, brief ? opt.limit : 0);
-      return `
-        <section class="section"><div class="container">
-          ${brief ? head(opt.title || s.title, '', '#/services') : ''}
+      const items = brief ? onHome(s.items, opt.limit) : all(s.items);
+      const ico = (i) => /^(assets\/|https?:|data:image)/.test(i.icon || '') ? img(i.icon, '') : esc(i.icon || '✦');
+      return wrap(`
+          ${brief ? head(opt.title || s.title, opt.subtitle) : ''}
           <div class="grid grid-3">${items.map(i => `
-            <div class="card service reveal">
-              <div class="card-icon">${/^(assets\/|https?:|data:image)/.test(i.icon || '') ? img(i.icon, '') : esc(i.icon || '✦')}</div>
+            <div class="card service reveal" id="item-${i._i}">
+              <div class="card-icon">${ico(i)}</div>
               <h3>${esc(i.title)}</h3>
-              <p class="muted">${esc(i.description)}</p>
+              ${brief
+                ? `<p class="muted">${esc(cut(briefOf(i, 'brief', 'description'), 140))}</p><div class="card-foot">${moreLink('#/services/' + i._i, 'View more')}</div>`
+                : `${i.brief && !i.description ? `<p class="muted">${esc(i.brief)}</p>` : ''}<div class="prose small checks">${md(i.description || '')}</div>`}
               ${i.price ? `<p class="price">${esc(i.price)}</p>` : ''}
             </div>`).join('')}
           </div>
-        </div></section>`;
+          ${brief ? secButtons(opt, 'services') : ''}`);
     },
     portfolio(brief, opt) {
       const p = C.portfolio || {};
-      let items = (p.items || []).map((it, i) => ({ ...it, _i: i }));
-      if (brief) {
-        const feat = items.filter(i => i.featured);
-        items = lim(feat.length ? feat : items, opt.limit);
-      }
+      const items = brief ? onHome(p.items, opt.limit) : all(p.items);
       const cats = [...new Set((p.items || []).map(i => i.category).filter(Boolean))];
-      return `
-        <section class="section"><div class="container">
-          ${brief ? head(opt.title || p.title, '', '#/portfolio') : ''}
+      return wrap(`
+          ${brief ? head(opt.title || p.title, opt.subtitle) : ''}
           ${!brief && cats.length > 1 ? `<div class="filters reveal" id="filters"><button class="chip active" data-f="*">All</button>${cats.map(c => `<button class="chip" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
           <div class="grid grid-3" id="works">${items.map(w => `
             <a class="work reveal" href="#/work/${w._i}-${slugify(w.title)}" data-cat="${esc(w.category || '')}">
-              <div class="work-media">${img(w.image, w.title, 'ratio-3x2')}</div>
+              <div class="work-media">${w.image ? img(w.image, w.title, 'ratio-3x2') : `<div class="ratio-3x2 work-ph">${esc((w.title || '?').charAt(0))}</div>`}</div>
               <div class="work-body">
                 ${w.category ? `<span class="eyebrow">${esc(w.category)}</span>` : ''}
                 <h3>${esc(w.title)}</h3>
                 <p class="muted">${esc(w.summary || '')}</p>
+                <span class="link-more">More details ${icon('arrow')}</span>
               </div>
             </a>`).join('')}
           </div>
-        </div></section>`;
+          ${brief ? secButtons(opt, 'portfolio') : ''}`);
     },
     testimonials(brief, opt) {
       const t = C.testimonials || {};
-      const items = lim(t.items, brief ? opt.limit : 0);
+      const items = brief ? onHome(t.items, opt.limit) : all(t.items);
       if (!items.length) return '';
-      return `
-        <section class="section"><div class="container">
-          ${head(opt.title || t.title)}
+      return wrap(`
+          ${head(opt.title || t.title, opt.subtitle || t.subtitle)}
           <div class="grid grid-3">${items.map(q => `
             <figure class="card quote reveal">
               ${icon('quote', 'q-ico')}
@@ -234,31 +246,35 @@
               </figcaption>
             </figure>`).join('')}
           </div>
-        </div></section>`;
+          ${brief && Array.isArray(opt.buttons) ? secButtons(opt, 'home') : ''}`);
+    },
+    cta(brief, opt) {
+      const c = C.cta || {};
+      if (!c.title) return '';
+      return wrap(`
+            <div class="cta cta-split reveal">
+              <div>
+                <h2>${esc(opt.title || c.title)}</h2>
+                ${c.subtitle ? `<p>${esc(c.subtitle)}</p>` : ''}
+                ${c.button && c.button.label ? `<div class="btn-row"><a class="btn btn-light" ${linkAttrs(safeUrl(c.button.link) || '#/contact')}>${esc(c.button.label)} ${icon('arrow')}</a></div>` : ''}
+              </div>
+              ${c.image ? `<div class="cta-img">${img(c.image, '')}</div>` : ''}
+            </div>`);
     },
     contact(brief, opt) {
       const c = C.contact || {};
-      if (brief) {
-        return `
-          <section class="section"><div class="container">
-            <div class="cta reveal">
-              <h2>${esc(opt.title || c.title)}</h2>
-              <p>${esc(c.subtitle || '')}</p>
-              <div class="btn-row center"><a class="btn btn-light" href="#/contact">Contact me ${icon('arrow')}</a>${c.email ? `<a class="btn btn-outline-light" href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}</div>
-            </div>
-          </div></section>`;
-      }
-      const info = [
-        c.email && ['email', 'Email', `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`],
-        c.phone && ['phone', 'Phone', `<a href="tel:${esc(c.phone.replace(/[^+\d]/g, ''))}">${esc(c.phone)}</a>`],
-        c.location && ['pin', 'Location', esc(c.location)],
-        c.availability && ['clock', 'Response time', esc(c.availability)]
-      ].filter(Boolean);
-      return `
-        <section class="section"><div class="container">
+      let info = (c.items && c.items.length ? c.items : [
+        c.email && { icon: 'email', label: 'Email', value: c.email, link: 'mailto:' + c.email },
+        c.phone && { icon: 'phone', label: 'Phone', value: c.phone, link: 'tel:' + c.phone.replace(/[^+\d]/g, '') },
+        c.location && { icon: 'pin', label: 'Location', value: c.location }
+      ].filter(Boolean)).map((x, i) => ({ ...x, _i: i }));
+      if (brief) info = info.filter(x => x.home !== false);
+      if (c.availability) info.push({ icon: 'clock', label: 'Response time', value: c.availability });
+      return wrap(`
+          ${brief ? head(opt.title || c.title, opt.subtitle || c.subtitle) : ''}
           <div class="contact-grid">
             <div class="reveal">
-              ${info.map(([ic, l, v]) => `<div class="info-row"><span class="info-ico">${icon(ic)}</span><div><span class="muted">${l}</span><div>${v}</div></div></div>`).join('')}
+              ${info.map(x => `<div class="info-row"><span class="info-ico">${icon(x.icon || 'website')}</span><div><span class="muted">${esc(x.label)}</span><div>${x.link ? `<a ${linkAttrs(safeUrl(x.link))}>${esc(x.value)}</a>` : esc(x.value)}</div></div></div>`).join('')}
               <div class="socials">${socialLinks()}</div>
             </div>
             ${c.showForm !== false ? `
@@ -273,9 +289,17 @@
               <p class="form-status" id="form-status" role="status"></p>
             </form>` : ''}
           </div>
-        </div></section>`;
+          ${brief && Array.isArray(opt.buttons) && opt.buttons.length ? secButtons(opt, 'contact') : ''}`);
     }
   };
+  function eduCard(e, brief) {
+    return `<div class="card edu reveal" id="item-${e._i}">
+      <div class="tl-top">${e.logo ? img(e.logo, e.school, 'tl-logo') : ''}<div><h3>${esc(e.degree)}</h3><p class="muted">${esc(e.school)}</p></div></div>
+      <p class="period inline">${esc([e.year, e.duration].filter(Boolean).join(' · '))}</p>
+      ${e.dept ? `<p class="key-role">${esc(e.dept)}</p>` : ''}
+      ${brief ? `<div class="card-foot">${moreLink('#/education/' + e._i)}</div>` : (e.description ? `<div class="prose small">${md(e.description)}</div>` : '')}
+    </div>`;
+  }
 
   /* ---------- Pages ---------- */
   const pageHero = (title, subtitle, image) => `
@@ -288,13 +312,14 @@
   function homePage() {
     const h = (C.home && C.home.hero) || {};
     const stats = (C.home && C.home.stats) || [];
+    const roles = (h.typedRoles || []).filter(Boolean);
     let html = `
       <section class="hero"><div class="container hero-grid">
         <div class="hero-text">
           ${h.badge ? `<span class="badge reveal"><i></i>${esc(h.badge)}</span>` : ''}
           <p class="greeting reveal">${esc(h.greeting || '')}</p>
           <h1 class="reveal"><span class="grad">${esc(h.title || C.site.name)}</span></h1>
-          <p class="role reveal">${esc(C.site.role || '')}</p>
+          <p class="role reveal">${roles.length ? `${esc(h.typedPrefix || '')} <span class="typed" data-roles="${esc(JSON.stringify(roles))}">${esc(roles[0])}</span>` : esc(C.site.role || '')}</p>
           <p class="lead muted reveal">${esc(h.subtitle || '')}</p>
           <div class="btn-row reveal">${btn(h.primaryButton, 'btn-primary')}${btn(h.secondaryButton, 'btn-ghost')}</div>
           <div class="socials reveal">${socialLinks()}</div>
@@ -308,7 +333,7 @@
       if (blocks[sec.key]) html += blocks[sec.key](true, sec);
       else if (sec.key && sec.key.startsWith('page:')) {
         const p = (C.pages || []).find(pg => pg.slug === sec.key.slice(5));
-        if (p) html += `<section class="section"><div class="container">${head(sec.title || p.title, p.subtitle, '#/p/' + p.slug)}<div class="prose reveal">${md(p.summary || p.body)}</div></div></section>`;
+        if (p) html += wrap(`${head(sec.title || p.title, sec.subtitle || p.subtitle)}<div class="prose reveal">${md(p.summary || p.body)}</div>${secButtons(sec, 'p/' + p.slug)}`);
       }
     }
     return html;
@@ -329,12 +354,12 @@
         <h1 class="reveal">${esc(w.title)}</h1>
         <p class="lead muted reveal">${esc(w.summary || '')}</p>
         <div class="btn-row reveal">
-          ${w.liveUrl ? `<a class="btn btn-primary" ${linkAttrs(safeUrl(w.liveUrl), true)}>${icon('external')} Live site</a>` : ''}
+          ${w.liveUrl ? `<a class="btn btn-primary" ${linkAttrs(safeUrl(w.liveUrl), true)}>${icon('external')} Visit</a>` : ''}
           ${w.codeUrl ? `<a class="btn btn-ghost" ${linkAttrs(safeUrl(w.codeUrl), true)}>${icon('code')} Source code</a>` : ''}
         </div>
       </div></section>
       <section class="section pt0"><div class="container narrow">
-        <div class="work-hero reveal">${img(w.image, w.title, 'ratio-3x2')}</div>
+        ${w.image ? `<div class="work-hero reveal">${img(w.image, w.title, 'ratio-3x2')}</div>` : ''}
         ${(w.gallery || []).length ? `<div class="gallery">${w.gallery.map(g => img(g && g.src !== undefined ? g.src : g, w.title, 'ratio-3x2 reveal')).join('')}</div>` : ''}
         <div class="prose reveal">${md(w.description)}</div>
         ${(w.tags || []).length ? `<div class="chips reveal">${w.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
@@ -368,6 +393,30 @@
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === cur));
     bindPage();
     reveal();
+    typed();
+    if (parts[1] && parts[0] !== 'work' && parts[0] !== 'p') {
+      const el = document.getElementById('item-' + parseInt(parts[1], 10));
+      if (el) { el.classList.add('in', 'flash'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); }
+    }
+  }
+
+  let typeTimer;
+  function typed() {
+    clearTimeout(typeTimer);
+    const el = document.querySelector('.typed'); if (!el) return;
+    const roles = JSON.parse(el.dataset.roles || '[]');
+    if (roles.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let r = 0, n = roles[0].length, del = true;
+    const step = () => {
+      if (!document.body.contains(el)) return;
+      const word = roles[r];
+      n += del ? -1 : 1; el.textContent = word.slice(0, n);
+      let wait = del ? 35 : 75;
+      if (!del && n === word.length) { del = true; wait = 1800; }
+      else if (del && n === 0) { del = false; r = (r + 1) % roles.length; wait = 300; }
+      typeTimer = setTimeout(step, wait);
+    };
+    typeTimer = setTimeout(step, 1800);
   }
 
   function bindPage() {

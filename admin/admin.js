@@ -8,8 +8,8 @@
   const GH_KEY = 'portfolio-admin-github';
   const BUILT_IN_PAGES = [
     { value: 'home', label: 'Home' }, { value: 'about', label: 'About' }, { value: 'skills', label: 'Skills' },
-    { value: 'experience', label: 'Experience' }, { value: 'services', label: 'Services' },
-    { value: 'portfolio', label: 'Portfolio' }, { value: 'testimonials', label: 'Testimonials' }, { value: 'contact', label: 'Contact' }
+    { value: 'experience', label: 'Experience' }, { value: 'education', label: 'Education' }, { value: 'services', label: 'Services' },
+    { value: 'portfolio', label: 'Portfolio' }, { value: 'cta', label: 'Call-to-action banner' }, { value: 'testimonials', label: 'Strengths / testimonials' }, { value: 'contact', label: 'Contact' }
   ];
   const EMOJIS = ['💻', '📱', '🎨', '⚙️', '🗄️', '🚀', '🛒', '🔌', '🛠️', '📈', '🔒', '☁️', '🤖', '✍️', '📷', '🎯', '💡', '⚡', '🌐', '📦', '🧩', '🎓', '💼', '⭐'];
 
@@ -24,6 +24,8 @@
     { key: 'label', label: 'Button text', type: 'text' },
     { key: 'link', label: 'Button link', type: 'text', hint: 'A page like <b>#/contact</b>, or a full web address like https://…' }
   ] });
+  const homeToggle = { key: 'home', label: 'Show on home page', type: 'toggle', rerender: true, defaultOn: true };
+  const offHome = (i) => i.home === false;
   const titleFields = [
     { key: 'title', label: 'Page title', type: 'text' },
     { key: 'subtitle', label: 'Short line under the title', type: 'text' }
@@ -33,12 +35,14 @@
     { id: 'start', group: 'Getting started', icon: '👋', label: 'Start here', custom: renderStart },
     {
       id: 'home', group: 'Pages', icon: '🏠', label: 'Home page',
-      desc: 'The first thing visitors see. Choose which short sections appear on it, in what order.',
+      desc: 'The first page visitors see: a short version of every section, each with its own buttons. Choose which items appear using the “Show on home page” switch inside each section.',
       panels: [
         { title: 'Top banner (hero)', path: ['home', 'hero'], fields: [
-          { key: 'badge', label: 'Small badge text', type: 'text', hint: 'e.g. “Available for new projects”. Leave empty to hide.' },
-          { key: 'greeting', label: 'Greeting', type: 'text' },
-          { key: 'title', label: 'Big headline (usually your name)', type: 'text' },
+          { key: 'badge', label: 'Small badge text', type: 'text', hint: 'e.g. “Open to new projects”. Leave empty to hide.' },
+          { key: 'greeting', label: 'Greeting', type: 'text', hint: 'e.g. Hi!' },
+          { key: 'title', label: 'Big headline', type: 'text', hint: 'e.g. I\u2019m Shahriar' },
+          { key: 'typedPrefix', label: 'Text before the typing roles', type: 'text', hint: 'e.g. and I\u2019m' },
+          { key: 'typedRoles', label: 'Typing roles (one per line)', type: 'lines', wide: true, hint: 'These type out one after another. Leave empty to show your job title instead.' },
           { key: 'subtitle', label: 'Introduction sentence', type: 'textarea', wide: true },
           { key: 'image', label: 'Your photo', ...img('1:1', 800, 800, { hint: 'A square, well-lit headshot works best.' }), wide: true },
           btnGroup('Main button'), btnGroup('Second button')
@@ -49,14 +53,19 @@
             { key: 'label', label: 'Label', type: 'text' }
           ] }
         ] },
-        { title: 'Sections shown on the home page', path: ['home'], help: 'Drag order with ↑ ↓. Switch off any section you want to hide. “How many” limits the items shown (0 = all).', fields: [
-          { key: 'sections', label: '', type: 'list', addLabel: 'Add a section', noDelete: false,
+        { title: 'Sections on the home page', path: ['home'], help: 'Reorder with ↑ ↓. Switch off a section to hide it. Each section can have its own buttons, such as “More details” that opens the full page.', fields: [
+          { key: 'sections', label: '', type: 'list', addLabel: 'Add a section',
             itemLabel: (i) => i.title || sectionName(i.key), isHidden: (i) => i.visible === false,
-            newItem: () => ({ key: 'about', title: '', visible: true, limit: 3 }), fields: [
+            newItem: () => ({ key: 'about', title: '', subtitle: '', visible: true, limit: 0, buttons: [] }), fields: [
               { key: 'key', label: 'Which section', type: 'select', options: homeSectionOptions, rerender: true },
+              { key: 'visible', label: 'Show this section', type: 'toggle', rerender: true, defaultOn: true },
               { key: 'title', label: 'Heading on the home page', type: 'text' },
-              { key: 'limit', label: 'How many items to show', type: 'number', min: 0, max: 50 },
-              { key: 'visible', label: 'Show this section', type: 'toggle', rerender: true }
+              { key: 'subtitle', label: 'Line under the heading', type: 'text' },
+              { key: 'limit', label: 'Max items to show (0 = all switched on)', type: 'number', min: 0, max: 50 },
+              { key: 'buttons', label: 'Buttons under this section', type: 'list', wide: true, addLabel: 'Add a button', itemLabel: (b) => `${b.label || 'Button'} → ${b.link || ''}`, newItem: () => ({ label: 'More details', link: '#/' }), fields: [
+                { key: 'label', label: 'Button text', type: 'text' },
+                { key: 'link', label: 'Opens', type: 'linkpick' }
+              ] }
             ] }
         ] }
       ]
@@ -67,8 +76,8 @@
         { title: 'Page heading', path: ['about'], fields: titleFields },
         { title: 'About content', path: ['about'], fields: [
           { key: 'image', label: 'Photo', ...img('4:5', 1000, 1250, { hint: 'A portrait (taller than wide) photo.' }), wide: true },
-          { key: 'summary', label: 'Short summary', type: 'textarea', hint: 'Shown on the home page and at the top of the About page.' },
-          { key: 'body', label: 'Full story', type: 'markdown', hint: 'Only shown on the About page.' },
+          { key: 'summary', label: 'Short summary (home page)', type: 'textarea', wide: true, hint: 'Shown on the home page and at the top of the About page.' },
+          { key: 'body', label: 'Full story (About page)', type: 'markdown' },
           { key: 'facts', label: 'Quick facts', type: 'list', addLabel: 'Add a fact', itemLabel: (i) => `${i.label || ''}: ${i.value || ''}`, newItem: () => ({ label: 'Label', value: 'Value' }), fields: [
             { key: 'label', label: 'Label', type: 'text' }, { key: 'value', label: 'Value', type: 'text' }
           ] }
@@ -79,18 +88,20 @@
       id: 'skills', group: 'Pages', icon: '🧠', label: 'Skills',
       panels: [
         { title: 'Page heading', path: ['skills'], fields: titleFields },
-        { title: 'Skill groups', path: ['skills'], fields: [
-          { key: 'groups', label: '', type: 'list', addLabel: 'Add a skill group', itemLabel: (i) => `${i.icon || ''} ${i.name || 'Untitled group'}`, newItem: () => ({ name: 'New group', icon: '⭐', items: [] }), fields: [
+        { title: 'Skill groups', path: ['skills'], help: 'Switch off “Show on home page” for skills you only want on the Skills page.', fields: [
+          { key: 'groups', label: '', type: 'list', addLabel: 'Add a skill group', itemLabel: (i) => `${i.icon || ''} ${i.name || 'Untitled group'}`, newItem: () => ({ name: 'New group', icon: '⭐', years: '', items: [] }), fields: [
             { key: 'name', label: 'Group name', type: 'text' },
+            { key: 'years', label: 'Small line (e.g. 10+ years)', type: 'text' },
             { key: 'icon', label: 'Icon', type: 'emoji' },
-            { key: 'items', label: 'Skills', type: 'list', addLabel: 'Add a skill', itemLabel: (i) => `${i.name || 'Skill'}${i.level ? ' — ' + i.level + '%' : ''}`, newItem: () => ({ name: 'New skill', level: 80 }), fields: [
+            { key: 'items', label: 'Skills', type: 'list', addLabel: 'Add a skill', itemLabel: (i) => `${i.name || 'Skill'}${i.level ? ' — ' + i.level + '%' : ''}`, isHidden: offHome, newItem: () => ({ name: 'New skill', level: 80, home: true }), fields: [
               { key: 'name', label: 'Skill', type: 'text' },
-              { key: 'level', label: 'Level (0–100)', type: 'range', min: 0, max: 100, hint: 'Set to 0 to hide the bar.' }
+              { key: 'level', label: 'Level (0–100)', type: 'range', min: 0, max: 100, hint: 'Set to 0 to hide the bar.' },
+              homeToggle
             ] }
           ] }
         ] },
         { title: 'Tools', path: ['skills'], fields: [
-          { key: 'tools', label: 'Tools you use', type: 'tags', hint: 'Separate with commas, e.g. Git, Figma, VS Code. Shown only on the Skills page.' }
+          { key: 'tools', label: 'Tools you use', type: 'tags', hint: 'Separate with commas. Shown only on the Skills page.' }
         ] }
       ]
     },
@@ -98,22 +109,33 @@
       id: 'experience', group: 'Pages', icon: '💼', label: 'Experience',
       panels: [
         { title: 'Page heading', path: ['experience'], fields: titleFields },
-        { title: 'Jobs', path: ['experience'], help: 'Put your most recent job first.', fields: [
-          { key: 'items', label: '', type: 'list', addLabel: 'Add a job', itemLabel: (i) => `${i.role || 'Role'} · ${i.company || ''}`, newItem: () => ({ role: 'New role', company: 'Company', location: '', start: '', end: 'Present', logo: '', description: '', tags: [] }), fields: [
+        { title: 'Jobs', path: ['experience'], help: 'Most recent first. The short summary shows on the home page with a “More details” link to the full entry.', fields: [
+          { key: 'items', label: '', type: 'list', addLabel: 'Add a job', itemLabel: (i) => `${i.role || 'Role'} · ${i.company || ''}`, isHidden: offHome, newItem: () => ({ role: 'New role', company: 'Company', location: '', start: '', end: 'Present', logo: '', keyRole: '', brief: '', description: '', tags: [], home: true }), fields: [
             { key: 'role', label: 'Job title', type: 'text' }, { key: 'company', label: 'Company', type: 'text' },
             { key: 'location', label: 'Location', type: 'text' },
-            { key: 'start', label: 'Start (e.g. 2021 or Jan 2021)', type: 'text' }, { key: 'end', label: 'End (or “Present”)', type: 'text' },
+            { key: 'start', label: 'Start (e.g. Feb 2010)', type: 'text' }, { key: 'end', label: 'End (or “Present”)', type: 'text' },
+            homeToggle,
+            { key: 'brief', label: 'Short summary (home page)', type: 'textarea', wide: true },
+            { key: 'keyRole', label: 'Key role (detail page)', type: 'textarea', wide: true },
+            { key: 'description', label: 'Full details (detail page)', type: 'markdown', wide: true },
             { key: 'logo', label: 'Company logo (optional)', ...img('1:1', 200, 200, { contain: true }), wide: true },
-            { key: 'description', label: 'What you did', type: 'markdown', wide: true },
             { key: 'tags', label: 'Technologies', type: 'tags', wide: true }
           ] }
-        ] },
-        { title: 'Education', path: ['experience'], fields: [
-          { key: 'educationTitle', label: 'Heading', type: 'text' },
-          { key: 'education', label: '', type: 'list', addLabel: 'Add education', itemLabel: (i) => `${i.degree || 'Degree'} · ${i.school || ''}`, newItem: () => ({ degree: 'Degree', school: 'School', start: '', end: '', description: '' }), fields: [
-            { key: 'degree', label: 'Degree / course', type: 'text' }, { key: 'school', label: 'School', type: 'text' },
-            { key: 'start', label: 'Start', type: 'text' }, { key: 'end', label: 'End', type: 'text' },
-            { key: 'description', label: 'Notes (optional)', type: 'markdown', wide: true }
+        ] }
+      ]
+    },
+    {
+      id: 'education', group: 'Pages', icon: '🎓', label: 'Education',
+      panels: [
+        { title: 'Page heading', path: ['education'], fields: titleFields },
+        { title: 'Degrees, certifications & training', path: ['education'], help: 'Entries switched on for the home page appear under Experience on the home page.', fields: [
+          { key: 'items', label: '', type: 'list', addLabel: 'Add education', itemLabel: (i) => `${i.degree || 'Degree'} · ${i.school || ''}`, isHidden: offHome, newItem: () => ({ degree: 'Degree', school: 'School', year: '', duration: '', dept: '', brief: '', description: '', logo: '', home: false }), fields: [
+            { key: 'degree', label: 'Degree / course', type: 'text' }, { key: 'school', label: 'School / institute', type: 'text' },
+            { key: 'year', label: 'Year', type: 'text' }, { key: 'duration', label: 'Duration (e.g. 2004 - 2008)', type: 'text' },
+            { key: 'dept', label: 'Subject / department', type: 'text', wide: true },
+            homeToggle,
+            { key: 'description', label: 'Details (detail page)', type: 'markdown', wide: true },
+            { key: 'logo', label: 'Logo (optional)', ...img('1:1', 200, 200, { contain: true }), wide: true }
           ] }
         ] }
       ]
@@ -123,9 +145,11 @@
       panels: [
         { title: 'Page heading', path: ['services'], fields: titleFields },
         { title: 'Services', path: ['services'], fields: [
-          { key: 'items', label: '', type: 'list', addLabel: 'Add a service', itemLabel: (i) => `${i.icon || ''} ${i.title || 'Service'}`, newItem: () => ({ icon: '✨', title: 'New service', description: '', price: '' }), fields: [
+          { key: 'items', label: '', type: 'list', addLabel: 'Add a service', itemLabel: (i) => `${i.icon || ''} ${i.title || 'Service'}`, isHidden: offHome, newItem: () => ({ icon: '✨', title: 'New service', brief: '', description: '', price: '', home: true }), fields: [
             { key: 'icon', label: 'Icon', type: 'emoji' }, { key: 'title', label: 'Service name', type: 'text' },
-            { key: 'description', label: 'Description', type: 'textarea', wide: true },
+            homeToggle,
+            { key: 'brief', label: 'Short summary (home page)', type: 'textarea', wide: true },
+            { key: 'description', label: 'Full details (Services page)', type: 'markdown', wide: true, hint: 'A list (- item) shows as ticks.' },
             { key: 'price', label: 'Price (optional)', type: 'text', hint: 'e.g. “From $500”. Leave empty to hide.' }
           ] }
         ] }
@@ -135,15 +159,15 @@
       id: 'portfolio', group: 'Pages', icon: '🖼️', label: 'Portfolio',
       panels: [
         { title: 'Page heading', path: ['portfolio'], fields: titleFields },
-        { title: 'Projects', path: ['portfolio'], help: 'Turn on “Featured” for the projects you want on the home page.', fields: [
-          { key: 'items', label: '', type: 'list', addLabel: 'Add a project', itemLabel: (i) => `${i.featured ? '⭐ ' : ''}${i.title || 'Project'}`, newItem: () => ({ title: 'New project', category: '', image: '', summary: '', description: '', tags: [], liveUrl: '', codeUrl: '', featured: false, gallery: [] }), fields: [
+        { title: 'Projects', path: ['portfolio'], help: 'Every project gets its own detail page. Switch on “Show on home page” for the ones you want on the home page.', fields: [
+          { key: 'items', label: '', type: 'list', addLabel: 'Add a project', itemLabel: (i) => i.title || 'Project', isHidden: offHome, newItem: () => ({ title: 'New project', category: '', image: '', summary: '', description: '', tags: [], liveUrl: '', codeUrl: '', home: true, gallery: [] }), fields: [
             { key: 'title', label: 'Project name', type: 'text' },
-            { key: 'category', label: 'Category', type: 'text', hint: 'Used for the filter buttons, e.g. Web App, Website.' },
-            { key: 'image', label: 'Cover image', ...img('3:2', 1200, 800, { hint: 'A screenshot or mockup of the project.' }), wide: true },
-            { key: 'summary', label: 'One-line summary', type: 'text', wide: true },
-            { key: 'description', label: 'Full description', type: 'markdown', wide: true },
+            { key: 'category', label: 'Category (optional)', type: 'text', hint: 'Used for the filter buttons, e.g. Web App, Telephony.' },
+            homeToggle,
+            { key: 'image', label: 'Cover image', ...img('3:2', 1200, 800, { hint: 'A screenshot or photo of the project.' }), wide: true },
+            { key: 'summary', label: 'Short summary (home page and cards)', type: 'textarea', wide: true },
+            { key: 'description', label: 'Full description (detail page)', type: 'markdown', wide: true },
             { key: 'tags', label: 'Technologies', type: 'tags' },
-            { key: 'featured', label: 'Featured on home page', type: 'toggle', rerender: true },
             { key: 'liveUrl', label: 'Live site link', type: 'url' }, { key: 'codeUrl', label: 'Source code link', type: 'url' },
             { key: 'gallery', label: 'Extra images (optional)', type: 'list', wide: true, addLabel: 'Add an image', itemLabel: (i, n) => `Image ${n + 1}`, newItem: () => ({ src: '' }), fields: [
               { key: 'src', label: 'Image', ...img('3:2', 1200, 800) }
@@ -153,14 +177,29 @@
       ]
     },
     {
-      id: 'testimonials', group: 'Pages', icon: '💬', label: 'Testimonials',
-      desc: 'Quotes from clients. They appear on the home page (turn the section on or off under Home page).',
+      id: 'cta', group: 'Pages', icon: '📣', label: 'Call-to-action banner',
+      desc: 'The coloured banner on the home page that invites visitors to contact you. Turn it on or off under Home page.',
       panels: [
-        { title: 'Testimonials', path: ['testimonials'], fields: [
-          { key: 'title', label: 'Heading', type: 'text' },
-          { key: 'items', label: '', type: 'list', addLabel: 'Add a testimonial', itemLabel: (i) => i.name || 'Testimonial', newItem: () => ({ quote: '', name: 'Name', role: '', photo: '' }), fields: [
+        { title: 'Banner', path: ['cta'], fields: [
+          { key: 'title', label: 'Headline', type: 'text', wide: true },
+          { key: 'subtitle', label: 'Text', type: 'textarea', wide: true },
+          { key: 'image', label: 'Image (optional)', ...img('free', 600, 600, { contain: true, hint: 'A PNG with a transparent background looks best.' }), wide: true },
+          { key: 'button', label: 'Button', type: 'group', fields: [
+            { key: 'label', label: 'Button text', type: 'text' }, { key: 'link', label: 'Opens', type: 'linkpick' }
+          ] }
+        ] }
+      ]
+    },
+    {
+      id: 'testimonials', group: 'Pages', icon: '💬', label: 'Strengths & testimonials',
+      desc: 'Quotes from clients, managers or reviews. They appear on the home page.',
+      panels: [
+        { title: 'Quotes', path: ['testimonials'], fields: [
+          { key: 'title', label: 'Heading', type: 'text' }, { key: 'subtitle', label: 'Line under the heading', type: 'text' },
+          { key: 'items', label: '', type: 'list', addLabel: 'Add a quote', itemLabel: (i) => i.name || 'Quote', isHidden: offHome, newItem: () => ({ quote: '', name: 'Name', role: '', photo: '', home: true }), fields: [
             { key: 'quote', label: 'Quote', type: 'textarea', wide: true },
-            { key: 'name', label: 'Name', type: 'text' }, { key: 'role', label: 'Role / company', type: 'text' },
+            { key: 'name', label: 'Name / title', type: 'text' }, { key: 'role', label: 'Role / source', type: 'text' },
+            homeToggle,
             { key: 'photo', label: 'Photo (optional)', ...img('1:1', 200, 200), wide: true }
           ] }
         ] }
@@ -169,14 +208,18 @@
     {
       id: 'contact', group: 'Pages', icon: '✉️', label: 'Contact',
       panels: [
-        { title: 'Page heading', path: ['contact'], fields: titleFields },
-        { title: 'Your details', path: ['contact'], fields: [
-          { key: 'email', label: 'Email', type: 'email' }, { key: 'phone', label: 'Phone', type: 'text' },
-          { key: 'location', label: 'Location', type: 'text' }, { key: 'availability', label: 'Response time note', type: 'text' }
+        { title: 'Page heading', path: ['contact'], fields: titleFields.concat([{ key: 'email', label: 'Your email (used by the form)', type: 'email' }]) },
+        { title: 'Contact details', path: ['contact'], fields: [
+          { key: 'items', label: '', type: 'list', addLabel: 'Add a contact detail', itemLabel: (i) => `${i.label || ''}: ${i.value || ''}`, isHidden: offHome, newItem: () => ({ label: 'Phone', icon: 'phone', value: '', link: '', home: true }), fields: [
+            { key: 'label', label: 'Label', type: 'text' }, { key: 'icon', label: 'Icon', type: 'select', options: ['email', 'phone', 'whatsapp', 'telegram', 'linkedin', 'github', 'facebook', 'pin', 'website', 'clock'] },
+            { key: 'value', label: 'Text shown', type: 'text' }, { key: 'link', label: 'Link (optional)', type: 'text', hint: 'mailto:you@x.com, tel:+880…, https://wa.me/880…' },
+            homeToggle
+          ] },
+          { key: 'availability', label: 'Response time note (optional)', type: 'text' }
         ] },
         { title: 'Contact form', path: ['contact'], fields: [
           { key: 'showForm', label: 'Show the contact form', type: 'toggle' },
-          { key: 'formEndpoint', label: 'Form service address (optional)', type: 'url', wide: true, hint: 'GitHub Pages cannot send email by itself. Create a free form at <b>formspree.io</b> and paste its address here (looks like https://formspree.io/f/abcxyz). If empty, the form opens the visitor\u2019s email app instead.' }
+          { key: 'formEndpoint', label: 'Form service address', type: 'url', wide: true, hint: 'GitHub Pages cannot send email itself. <b>https://formsubmit.co/ajax/your@email.com</b> works free (confirm the first email it sends you), or use formspree.io. If empty, the form opens the visitor\u2019s email app.' }
         ] }
       ]
     },
@@ -212,6 +255,26 @@
             { key: 'newTab', label: 'Open in a new tab', type: 'toggle', showIf: (i) => i.type === 'link' },
             { key: 'visible', label: 'Show in menu', type: 'toggle', rerender: true }
           ] }
+        ] }
+      ]
+    },
+    {
+      id: 'access', group: 'Site', icon: '🔐', label: 'Editor access', adminOnly: true,
+      desc: 'Who may sign in to this editor. People sign in with their GitHub account. Anyone not on this list is turned away.',
+      panels: [
+        { title: 'Allowed people', path: ['access'], help: 'Admins can change everything, including this list. Editors only see the sections you tick for them. Each person also needs “write” access to the repository on GitHub (Settings → Collaborators) to publish.', fields: [
+          { key: 'users', label: '', type: 'list', addLabel: 'Add a person', itemLabel: (i) => `@${i.login || '…'} · ${i.role === 'admin' ? 'Admin' : 'Editor'}`, newItem: () => ({ login: '', role: 'editor', sections: [] }), fields: [
+            { key: 'login', label: 'GitHub username', type: 'text' },
+            { key: 'role', label: 'Role', type: 'select', rerender: true, options: [{ value: 'admin', label: 'Admin: everything' }, { value: 'editor', label: 'Editor: only ticked sections' }] },
+            { key: 'sections', label: 'Sections this editor may change', type: 'checks', wide: true, showIf: (i) => i.role !== 'admin', options: () => SECTIONS.filter(x => x.panels && !x.adminOnly).map(x => ({ value: x.id, label: x.label })) }
+          ] }
+        ] },
+        { title: 'Where your site is stored', path: ['access', 'repo'], help: 'The GitHub repository and branch that GitHub Pages shows. Publish saves here.', fields: [
+          { key: 'owner', label: 'GitHub username', type: 'text' }, { key: 'repo', label: 'Repository', type: 'text' }, { key: 'branch', label: 'Branch', type: 'text' }
+        ] },
+        { title: '“Sign in with GitHub” button (optional)', path: ['access'], help: 'Needs a GitHub OAuth app and a small sign-in helper (your Cloudflare worker). Without them, people sign in with an access token instead.', fields: [
+          { key: 'oauthClientId', label: 'OAuth app Client ID', type: 'text' },
+          { key: 'oauthWorker', label: 'Sign-in helper address', type: 'url' }
         ] }
       ]
     },
@@ -253,6 +316,10 @@
     return BUILT_IN_PAGES.filter(p => p.value !== 'home').map(p => ({ value: p.value, label: p.label }))
       .concat((D.pages || []).map(p => ({ value: 'page:' + p.slug, label: 'Extra page: ' + p.title })));
   }
+  function linkOptions() {
+    return BUILT_IN_PAGES.filter(p => !['cta', 'testimonials'].includes(p.value)).map(p => ({ value: p.value === 'home' ? '#/' : '#/' + p.value, label: 'Page: ' + p.label }))
+      .concat((D.pages || []).filter(p => p.slug).map(p => ({ value: '#/p/' + p.slug, label: 'Extra page: ' + p.title })));
+  }
   function ensureSlug(p) { if (!p.slug) p.slug = slugify(p.title); }
   function addPageToMenu(p) {
     ensureSlug(p);
@@ -283,8 +350,18 @@
     const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg;
     $('#toasts').appendChild(t); setTimeout(() => t.remove(), ms);
   }
-  const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch (e) { return {}; } };
-  const connected = () => { const g = gh(); return !!(g.owner && g.repo && g.token); };
+  const TOKEN_KEY = 'portfolio-admin-token';
+  let ME = null; // the signed-in person: { login, role, sections }
+  const repoCfg = () => {
+    let o = {}; try { o = JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch (e) { }
+    const fromSite = (D && D.access && D.access.repo) || {};
+    const r = { ...guessRepo(), ...fromSite };
+    ['owner', 'repo', 'branch'].forEach(k => { if (o[k]) r[k] = o[k]; });
+    r.branch = r.branch || 'main'; return r;
+  };
+  const getToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
+  const gh = () => ({ ...repoCfg(), token: getToken() });
+  const connected = () => { const g = gh(); return !!(g.owner && g.repo && g.token && ME); };
 
   /* ================= Draft saving ================= */
   let saveTimer;
@@ -309,7 +386,7 @@
     const dirty = isDirty();
     const g = gh();
     $('#status').innerHTML = [
-      connected() ? `<span class="pill ok">● Connected to ${esc(g.owner)}/${esc(g.repo)}</span>` : `<span class="pill off">○ Not connected</span>`,
+      ME ? `<span class="pill ok">● @${esc(ME.login)} · ${esc(g.owner)}/${esc(g.repo)} (${esc(g.branch)})</span>` : `<span class="pill off">○ Not signed in</span>`,
       dirty ? `<span class="pill warn">Unpublished changes</span>` : `<span>Everything is published</span>`
     ].join('');
     $('#btn-publish').classList.toggle('pulse', dirty);
@@ -318,15 +395,20 @@
   /* ================= Rendering ================= */
   function renderTabs() {
     let html = '', grp = '';
-    for (const s of SECTIONS) {
+    for (const s of SECTIONS.filter(allowed)) {
       if (s.group !== grp) { grp = s.group; html += `<div class="tab-group">${esc(grp)}</div>`; }
       html += `<button data-tab="${s.id}" class="${s.id === current ? 'active' : ''}"><span>${s.icon}</span>${esc(s.label)}</button>`;
     }
     $('#tabs').innerHTML = html;
   }
 
+  function allowed(s) {
+    if (!ME || ME.role === 'admin') return true;
+    if (s.adminOnly) return false;
+    return s.id === 'start' || (ME.sections || []).includes(s.id);
+  }
   function renderSection() {
-    const s = SECTIONS.find(x => x.id === current) || SECTIONS[0];
+    const s = SECTIONS.find(x => x.id === current && allowed(x)) || SECTIONS[0];
     const y = window.scrollY;
     let html = `<div class="sec-title"><h1>${s.icon} ${esc(s.label)}</h1></div>${s.desc ? `<p class="sec-desc">${esc(s.desc)}</p>` : '<div style="height:1rem"></div>'}`;
     if (s.custom) html += s.custom();
@@ -372,7 +454,18 @@
         return `<div class="field${wide}">${label}<select data-path="${P}"${f.rerender ? ' data-rerender="1"' : ''}>${!has ? `<option value="${esc(v || '')}" selected>${esc(v || '— choose —')}</option>` : ''}${opts.map(o => `<option value="${esc(o.value)}"${o.value === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>${hint}</div>`;
       }
       case 'toggle':
-        return `<div class="field${wide}"><label class="switch"><input type="checkbox" data-kind="bool" data-path="${P}"${v !== false && v != null ? ' checked' : ''}${f.rerender ? ' data-rerender="1"' : ''}> ${esc(f.label)}</label>${hint}</div>`;
+        return `<div class="field${wide}"><label class="switch"><input type="checkbox" data-kind="bool" data-path="${P}"${v === true || (v == null && f.defaultOn) ? ' checked' : ''}${f.rerender ? ' data-rerender="1"' : ''}> ${esc(f.label)}</label>${hint}</div>`;
+      case 'lines':
+        return `<div class="field${wide}">${label}<textarea data-kind="lines" data-path="${P}" rows="4">${esc((v || []).join('\n'))}</textarea>${hint}</div>`;
+      case 'linkpick': {
+        const opts = linkOptions(); const match = opts.some(o => o.value === v);
+        return `<div class="field${wide}">${label}<div class="row"><select style="flex:1" data-linkpick="${P}">${opts.map(o => `<option value="${esc(o.value)}"${o.value === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}<option value="__custom"${match ? '' : ' selected'}>Other web address…</option></select></div>
+          ${match ? '' : `<input type="text" style="margin-top:.4rem" data-path="${P}" value="${esc(v || '')}" placeholder="https://…">`}${hint}</div>`;
+      }
+      case 'checks': {
+        const opts = (typeof f.options === 'function' ? f.options() : f.options); const set = new Set(v || []);
+        return `<div class="field${wide}">${label}<div class="checks-row" data-checks="${P}">${opts.map(o => `<label class="switch small"><input type="checkbox" data-check="1" value="${esc(o.value)}"${set.has(o.value) ? ' checked' : ''}> ${esc(o.label)}</label>`).join('')}</div>${hint}</div>`;
+      }
       case 'tags':
         return `<div class="field${wide}">${label}<input type="text" data-kind="tags" data-path="${P}" value="${esc((v || []).join(', '))}" placeholder="One, Two, Three">${hint}</div>`;
       case 'emoji':
@@ -451,25 +544,21 @@
   }
 
   function renderStart() {
-    const c = connected();
+    const g = gh();
     return `
-      <div class="panel"><h2>How editing works</h2>
+      <div class="panel"><h2>Welcome, @${esc(ME ? ME.login : '')}</h2>
         <div class="steps">
-          <div class="step"><div><b>Connect to GitHub (one time)</b><p>Click <b>⚙️ Connection &amp; backup</b> at the bottom left and enter your GitHub details. ${c ? '✅ You are connected.' : 'Not connected yet.'} The guide file <b>SETUP-GUIDE.md</b> explains exactly how.</p></div></div>
-          <div class="step"><div><b>Edit any section</b><p>Pick a section on the left. Change text, upload images, add or remove items. Your work is saved automatically in this browser as a draft.</p></div></div>
+          <div class="step"><div><b>Edit any section</b><p>Pick a section on the left. Change text, upload images, add or remove items. Use <b>Show on home page</b> inside a section to choose what the home page shows. Your work is saved automatically in this browser as a draft.</p></div></div>
           <div class="step"><div><b>Preview</b><p>Click <b>👁 Preview</b> to open your site with your changes. It updates live while you keep editing.</p></div></div>
-          <div class="step"><div><b>Publish</b><p>Click <b>🚀 Publish</b>. Your live site updates in about a minute.</p></div></div>
+          <div class="step"><div><b>Publish</b><p>Click <b>🚀 Publish</b>. Changes go to <b>${esc(g.owner)}/${esc(g.repo)}</b>, branch <b>${esc(g.branch)}</b>, and your live site updates in about a minute.</p></div></div>
         </div>
       </div>
       <div class="panel"><h2>Image sizes at a glance</h2>
         <p class="hint" style="margin-bottom:.8rem">Each image box also shows its best size. Bigger photos are fine: they are cropped and shrunk automatically.</p>
         <table style="width:100%;border-collapse:collapse;font-size:.9rem">
-          ${[['Home photo', '800 × 800', 'Square 1:1'], ['About photo', '1000 × 1250', 'Portrait 4:5'], ['Project cover & gallery', '1200 × 800', 'Landscape 3:2'], ['Extra page banner', '2100 × 900', 'Wide 21:9'], ['Company logo / testimonial photo', '200 × 200', 'Square 1:1'], ['Site logo', '400 × 100', 'Wide, transparent PNG/SVG'], ['Browser tab icon', '512 × 512', 'Square 1:1']]
+          ${[['Home photo', '800 × 800', 'Square 1:1'], ['About photo', '1000 × 1250', 'Portrait 4:5'], ['Project cover & gallery', '1200 × 800', 'Landscape 3:2'], ['Extra page banner', '2100 × 900', 'Wide 21:9'], ['Banner image', '600 × 600', 'Transparent PNG'], ['Company logo / testimonial photo', '200 × 200', 'Square 1:1'], ['Site logo', '400 × 100', 'Wide, transparent PNG/SVG'], ['Browser tab icon', '512 × 512', 'Square 1:1']]
             .map(r => `<tr style="border-top:1px solid var(--line)"><td style="padding:.5rem 0">${r[0]}</td><td><b>${r[1]}</b> px</td><td class="hint">${r[2]}</td></tr>`).join('')}
         </table>
-      </div>
-      <div class="panel"><h2>Keep this page private</h2>
-        <p class="hint">This editor is not linked from your site. Only someone with your GitHub access token can publish changes, so even if someone finds this page they cannot change your site.</p>
       </div>`;
   }
 
@@ -481,6 +570,7 @@
     if (el.dataset.kind === 'number') val = val === '' ? 0 : +val;
     else if (el.dataset.kind === 'bool') val = el.checked;
     else if (el.dataset.kind === 'tags') val = val.split(',').map(s => s.trim()).filter(Boolean);
+    else if (el.dataset.kind === 'lines') val = val.split('\n').map(s => s.trim()).filter(Boolean);
     setAt(D, path, val);
     // keep twin inputs (colour picker + text) in sync
     if (el.type === 'color' || (el.previousElementSibling && el.previousElementSibling.type === 'color')) {
@@ -511,6 +601,8 @@
     const el = e.target;
     if (el.dataset.image) return handleImage(el.files[0], JSON.parse(el.dataset.image), specOf(el));
     if (el.dataset.file) return handleFile(el.files[0], JSON.parse(el.dataset.file));
+    if (el.dataset.check) { const box = el.closest('[data-checks]'); setAt(D, JSON.parse(box.dataset.checks), [...box.querySelectorAll('input:checked')].map(x => x.value)); changed(false); return; }
+    if (el.dataset.linkpick) { if (el.value !== '__custom') setAt(D, JSON.parse(el.dataset.linkpick), el.value); else setAt(D, JSON.parse(el.dataset.linkpick), 'https://'); changed(true); return; }
     if (!el.dataset.path) return;
     if (el.dataset.format === 'slug') { el.value = slugify(el.value); }
     const rr = readInput(el); changed(rr);
@@ -677,6 +769,7 @@
   async function publish() {
     if (!connected()) { toast('Connect to GitHub first (⚙️ Connection & backup).', 'warn'); openSettings(); return; }
     if (!isDirty()) return toast('Nothing new to publish.');
+    if (!((D.access && D.access.users) || []).some(u => u.role === 'admin' && u.login)) return toast('Keep at least one admin under 🔐 Editor access, or nobody could sign in afterwards.', 'err', 8000);
     // tidy: page slugs
     (D.pages || []).forEach(ensureSlug);
     const btn = $('#btn-publish'); btn.disabled = true; btn.textContent = '⏳ Publishing…';
@@ -732,28 +825,26 @@
     return { owner: h[1], repo };
   }
   function openSettings() {
-    const g = { branch: 'main', ...guessRepo(), ...gh() }, f = $('#settings-form');
-    ['owner', 'repo', 'branch', 'token'].forEach(k => { f.elements[k].value = g[k] || ''; });
-    $('#test-result').textContent = '';
+    const g = gh(), f = $('#settings-form');
+    ['owner', 'repo', 'branch'].forEach(k => { f.elements[k].value = g[k] || ''; });
+    $('#test-result').innerHTML = ME ? `Signed in as <b>@${esc(ME.login)}</b> (${ME.role === 'admin' ? 'admin' : 'editor'}).` : '';
     $('#dlg-settings').showModal();
   }
   $('#btn-settings').onclick = openSettings;
   $('#btn-test').onclick = async () => {
     const f = $('#settings-form'), v = {};
-    ['owner', 'repo', 'branch', 'token'].forEach(k => { v[k] = f.elements[k].value.trim(); });
-    v.branch = v.branch || 'main';
+    ['owner', 'repo', 'branch'].forEach(k => { v[k] = f.elements[k].value.trim(); });
     localStorage.setItem(GH_KEY, JSON.stringify(v));
     const res = $('#test-result'); res.textContent = 'Checking…';
     try {
       const repo = await api('GET', '');
-      if (repo.permissions && !repo.permissions.push) throw new Error('This token can read but not change the repository.');
-      await api('GET', `/git/ref/heads/${encodeURIComponent(v.branch)}`);
-      res.innerHTML = '✅ <b>Connected!</b> You can publish now.';
-      updateStatus();
-      if (!isDirty()) { D = await fetchLive(); publishedJSON = JSON.stringify(D); renderSection(); }
-    } catch (err) { res.innerHTML = '❌ ' + esc(err.message); updateStatus(); }
+      if (repo.permissions && !repo.permissions.push) throw new Error('Your account can read but not change this repository.');
+      await api('GET', `/git/ref/heads/${encodeURIComponent(gh().branch)}`);
+      res.innerHTML = '✅ <b>Repository and branch found.</b> You can publish.';
+    } catch (err) { res.innerHTML = '❌ ' + esc(err.message); }
+    updateStatus();
   };
-  $('#btn-disconnect').onclick = () => { localStorage.removeItem(GH_KEY); $('#settings-form').elements.token.value = ''; $('#test-result').textContent = 'Disconnected. Your token was removed from this browser.'; updateStatus(); };
+  $('#btn-disconnect').onclick = signOut;
   $('#btn-export').onclick = () => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' }));
@@ -787,19 +878,80 @@
   function setBanner(html, kind) { const b = $('#banner'); b.hidden = !html; b.innerHTML = html; b.className = 'banner ' + (kind || ''); }
 
   /* ================= Start ================= */
-  (async function init() {
-    try {
-      const live = await fetchLive();
-      publishedJSON = JSON.stringify(live);
-      const draft = localStorage.getItem(DRAFT_KEY);
-      D = draft ? JSON.parse(draft) : live;
-      D.home = D.home || { sections: [] }; D.nav = D.nav || []; D.pages = D.pages || [];
-      if (draft && draft !== publishedJSON) setBanner('You have unpublished changes from last time. Click <b>🚀 Publish</b> when you are ready, or discard them under ⚙️ Connection &amp; backup.');
-      if (!connected()) setBanner((draft ? $('#banner').innerHTML + '<br>' : '') + 'Not connected to GitHub yet: you can edit and preview, but you need to connect before publishing.', 'info');
-    } catch (e) {
-      $('#content').innerHTML = '<div class="panel"><h2>Could not load your site content</h2><p class="hint">Make sure data/content.json exists.</p></div>'; return;
+  /* ================= Sign-in ================= */
+  const say = (msg, kind) => { const m = $('#login-msg'); m.innerHTML = msg; m.className = 'hint ' + (kind || ''); };
+  async function loadContent() {
+    const live = await fetchLive();
+    publishedJSON = JSON.stringify(live);
+    const draft = localStorage.getItem(DRAFT_KEY);
+    D = draft ? JSON.parse(draft) : live;
+    D.home = D.home || { sections: [] }; D.nav = D.nav || []; D.pages = D.pages || [];
+    D.access = D.access || { users: [] };
+    return { draft };
+  }
+  async function signIn(token, remember) {
+    say('Checking your account…');
+    const r = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' } });
+    if (!r.ok) throw new Error(r.status === 401 ? 'That sign-in is not valid or has expired.' : 'GitHub did not answer (' + r.status + ').');
+    const login = (await r.json()).login;
+    const users = (D.access && D.access.users) || [];
+    let me = users.find(u => (u.login || '').toLowerCase() === login.toLowerCase());
+    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
+    ME = { login, role: 'admin', sections: [] }; // temporary, for the permission check below
+    let repo;
+    try { repo = await api('GET', ''); } catch (e) { repo = null; }
+    if (!users.length && repo && repo.permissions && repo.permissions.push) me = { login, role: 'admin', sections: [], firstRun: true };
+    if (!me || (repo && repo.permissions && !repo.permissions.push)) {
+      ME = null; sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY);
+      throw new Error(`Sorry, <b>@${esc(login)}</b> is not allowed to edit this site.`);
     }
+    ME = { login, role: me.role === 'admin' ? 'admin' : 'editor', sections: me.sections || [] };
+    const { draft } = await loadContent();
+    if (me.firstRun) { D.access.users = [{ login, role: 'admin', sections: [] }]; changed(false); toast('You were added as the first admin. Publish to save the allowed list.', 'ok', 8000); }
+    enterApp(draft);
+  }
+  function signOut() {
+    sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); ME = null;
+    location.replace(location.pathname);
+  }
+  function enterApp(draft) {
+    $('#login').hidden = true; $('.app').hidden = false;
+    setBanner('');
+    if (draft && draft !== publishedJSON) setBanner('You have unpublished changes from last time. Click <b>🚀 Publish</b> when you are ready, or discard them under ⚙️ Connection &amp; backup.');
     const h = location.hash.slice(1); if (SECTIONS.some(s => s.id === h)) current = h;
     renderTabs(); renderSection(); updateStatus();
+  }
+  $('#btn-tok').onclick = async () => {
+    const t = $('#tok').value.trim(); if (!t) return say('Paste your access token first.', 'err-t');
+    try { await signIn(t, $('#remember').checked); } catch (e) { say('❌ ' + e.message, 'err-t'); }
+  };
+  $('#btn-gh-login').onclick = () => {
+    const a = D.access || {};
+    if (!a.oauthClientId || !a.oauthWorker) return say('The “Sign in with GitHub” button is not set up yet. Use an access token below, then set it up under 🔐 Editor access.', 'err-t');
+    const st = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+    sessionStorage.setItem('pf-oauth-state', st); sessionStorage.setItem('pf-remember', $('#remember').checked ? '1' : '');
+    location.href = 'https://github.com/login/oauth/authorize?' + new URLSearchParams({ client_id: a.oauthClientId, scope: 'public_repo', state: st, redirect_uri: location.origin + location.pathname });
+  };
+  $('#btn-signout').onclick = signOut;
+
+  (async function init() {
+    try { await loadContent(); }
+    catch (e) { say('Could not load your site content. Make sure data/content.json exists.', 'err-t'); $('#login').hidden = false; return; }
+    $('#login').hidden = false;
+    const q = new URLSearchParams(location.search);
+    if (q.get('code')) { // coming back from "Sign in with GitHub"
+      history.replaceState({}, '', location.pathname + location.hash);
+      if (q.get('state') !== sessionStorage.getItem('pf-oauth-state')) return say('Sign-in check failed. Please try again.', 'err-t');
+      say('Signing in…');
+      try {
+        const r = await fetch(D.access.oauthWorker, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: q.get('code') }) });
+        const j = await r.json();
+        if (!j.access_token) throw new Error(esc(j.error_description || j.error || 'GitHub sign-in failed.'));
+        await signIn(j.access_token, !!sessionStorage.getItem('pf-remember'));
+      } catch (e) { say('❌ ' + (e.message || 'Could not reach the sign-in helper.'), 'err-t'); }
+      return;
+    }
+    const t = getToken();
+    if (t) { try { await signIn(t, !!localStorage.getItem(TOKEN_KEY)); } catch (e) { say('Please sign in again.'); } }
   })();
 })();

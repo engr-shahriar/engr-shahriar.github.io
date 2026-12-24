@@ -9,12 +9,31 @@
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <div class="app">
+  <div class="login" id="login" hidden>
+    <div class="login-card">
+      <span class="brand-mark big">✎</span>
+      <h1>Site editor</h1>
+      <p class="hint">Only people on the allowed list can sign in.</p>
+      <button class="btn primary full" id="btn-gh-login">Sign in with GitHub</button>
+      <details class="tok">
+        <summary>Use an access token instead</summary>
+        <input id="tok" type="password" placeholder="github_pat_…" autocomplete="off">
+        <button class="btn full" id="btn-tok">Sign in with token</button>
+        <p class="hint">Create one on GitHub: Settings → Developer settings → Fine-grained tokens, with <b>Contents: Read and write</b> on your site's repository only.</p>
+      </details>
+      <label class="switch"><input type="checkbox" id="remember" checked> Keep me signed in on this computer</label>
+      <p id="login-msg" class="hint" role="status"></p>
+      <a class="hint" href="../">← Back to the website</a>
+    </div>
+  </div>
+
+  <div class="app" hidden>
     <aside class="side" id="side">
       <div class="brand"><span class="brand-mark">✎</span><div><strong>Site editor</strong><small>Your portfolio</small></div></div>
       <nav id="tabs"></nav>
       <div class="side-foot">
         <button class="btn ghost full" id="btn-settings">⚙️ Connection &amp; backup</button>
+        <button class="btn ghost full" id="btn-signout" style="margin-top:.5rem">⎋ Sign out</button>
       </div>
     </aside>
 
@@ -36,21 +55,20 @@
   <dialog id="dlg-settings" class="dlg">
     <form method="dialog" class="dlg-body" id="settings-form">
       <h2>Connection &amp; backup</h2>
-      <p class="hint">To publish changes straight to your live site, connect this editor to the GitHub repository that hosts your site. You only do this once on each computer. SETUP-GUIDE.md explains each step.</p>
+      <p class="hint">Where your site is stored on GitHub. Normally you don't need to change this here: admins set it under 🔐 Editor access. Values typed here only apply on this computer.</p>
       <div class="grid2">
-        <label>GitHub username<input name="owner" placeholder="e.g. shahriar" autocomplete="off"></label>
-        <label>Repository name<input name="repo" placeholder="e.g. shahriar.github.io" autocomplete="off"></label>
+        <label>GitHub username<input name="owner" autocomplete="off"></label>
+        <label>Repository name<input name="repo" autocomplete="off"></label>
       </div>
       <div class="grid2">
         <label>Branch<input name="branch" placeholder="main"></label>
-        <label>Access token<input name="token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+        <span></span>
       </div>
-      <p class="hint">The token is kept only in this browser. Anyone using this computer's browser could publish to your site, so use your own device and click <b>Disconnect</b> on shared computers.</p>
       <div class="row">
-        <button type="button" class="btn primary" id="btn-test">Save &amp; test connection</button>
-        <button type="button" class="btn ghost" id="btn-disconnect">Disconnect</button>
-        <span id="test-result" class="hint"></span>
+        <button type="button" class="btn primary" id="btn-test">Save &amp; test</button>
+        <button type="button" class="btn ghost" id="btn-disconnect">Sign out</button>
       </div>
+      <p id="test-result" class="hint"></p>
       <hr>
       <h3>Backup</h3>
       <p class="hint">Download all your site's text and settings as one file, or restore from a backup. Images stay in your repository.</p>

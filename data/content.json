@@ -1,12 +1,12 @@
 {
   "site": {
-    "name": "Shahriar",
-    "role": "Full-Stack Developer",
+    "name": "Hasan Shahriar Kabir",
+    "role": "Senior Manager, IP Telephony | Linux & ITSP Expert",
     "logoText": "Shahriar",
     "logo": "",
-    "favicon": "",
-    "metaDescription": "Portfolio of Shahriar, full-stack developer building fast, modern web applications.",
-    "footerText": "Designed and built with care.",
+    "favicon": "assets/uploads/favicon.svg",
+    "metaDescription": "Hasan Shahriar Kabir - Senior Manager, IP Telephony. 16+ years and 150+ projects in Linux administration, ITSP, Asterisk, SIP/VoIP and call-center platforms.",
+    "footerText": "IP Telephony & Linux Expert",
     "resumeUrl": "",
     "theme": {
       "primary": "#6366f1",
@@ -17,180 +17,699 @@
       "rounded": "large"
     },
     "social": [
-      { "network": "github", "url": "https://github.com/" },
-      { "network": "linkedin", "url": "https://linkedin.com/" },
-      { "network": "email", "url": "mailto:hello@example.com" }
+      {
+        "network": "linkedin",
+        "url": "https://www.linkedin.com/in/engrshahriar/"
+      },
+      {
+        "network": "whatsapp",
+        "url": "https://wa.me/8801755533331"
+      },
+      {
+        "network": "email",
+        "url": "mailto:emailofshahriar@gmail.com"
+      }
     ]
   },
+  "access": {
+    "users": [
+      {
+        "login": "engr-shahriar",
+        "role": "admin",
+        "sections": []
+      }
+    ],
+    "oauthClientId": "Ov23liM205jbYEfpu3il",
+    "oauthWorker": "https://ancient-bird-5316.emailofshahriar.workers.dev",
+    "repo": {
+      "owner": "engr-shahriar",
+      "repo": "engr-shahriar.github.io",
+      "branch": "claude1"
+    }
+  },
   "nav": [
-    { "label": "Home", "type": "page", "target": "home", "visible": true },
-    { "label": "About", "type": "page", "target": "about", "visible": true },
-    { "label": "Skills", "type": "page", "target": "skills", "visible": true },
-    { "label": "Experience", "type": "page", "target": "experience", "visible": true },
-    { "label": "Services", "type": "page", "target": "services", "visible": true },
-    { "label": "Portfolio", "type": "page", "target": "portfolio", "visible": true },
-    { "label": "Contact", "type": "page", "target": "contact", "visible": true }
+    {
+      "label": "Home",
+      "type": "page",
+      "target": "home",
+      "visible": true
+    },
+    {
+      "label": "About",
+      "type": "page",
+      "target": "about",
+      "visible": true
+    },
+    {
+      "label": "Skills",
+      "type": "page",
+      "target": "skills",
+      "visible": true
+    },
+    {
+      "label": "Experience",
+      "type": "page",
+      "target": "experience",
+      "visible": true
+    },
+    {
+      "label": "Education",
+      "type": "page",
+      "target": "education",
+      "visible": true
+    },
+    {
+      "label": "Services",
+      "type": "page",
+      "target": "services",
+      "visible": true
+    },
+    {
+      "label": "Portfolio",
+      "type": "page",
+      "target": "portfolio",
+      "visible": true
+    },
+    {
+      "label": "Contact",
+      "type": "page",
+      "target": "contact",
+      "visible": true
+    }
   ],
   "home": {
     "hero": {
-      "greeting": "Hi, I'm",
-      "title": "Shahriar",
-      "subtitle": "I design and build fast, reliable web applications, from the database to the pixels.",
-      "image": "assets/uploads/profile.svg",
-      "badge": "Available for new projects",
-      "primaryButton": { "label": "See my work", "link": "#/portfolio" },
-      "secondaryButton": { "label": "Get in touch", "link": "#/contact" }
+      "badge": "Open to international opportunities",
+      "greeting": "Hi!",
+      "title": "I'm Shahriar",
+      "typedPrefix": "and I'm",
+      "typedRoles": [
+        "an IP Telephony Expert",
+        "a Linux Administrator",
+        "an ITSP Specialist",
+        "a VoIP Solutions Architect"
+      ],
+      "subtitle": "Linux, ITSP and IP telephony expert with 16+ years and 150+ projects delivering carrier-grade voice and infrastructure.",
+      "image": "assets/uploads/profile.png",
+      "primaryButton": {
+        "label": "Contact Me",
+        "link": "#/contact"
+      },
+      "secondaryButton": {
+        "label": "See my work",
+        "link": "#/portfolio"
+      }
     },
     "stats": [
-      { "value": "8+", "label": "Years experience" },
-      { "value": "60+", "label": "Projects delivered" },
-      { "value": "30+", "label": "Happy clients" }
+      {
+        "value": "17+",
+        "label": "Years experience"
+      },
+      {
+        "value": "150+",
+        "label": "Projects delivered"
+      },
+      {
+        "value": "13",
+        "label": "Premises in clustered IP PABX"
+      }
     ],
     "sections": [
-      { "key": "about", "visible": true, "title": "About me", "limit": 0 },
-      { "key": "skills", "visible": true, "title": "What I work with", "limit": 3 },
-      { "key": "experience", "visible": true, "title": "Recent experience", "limit": 3 },
-      { "key": "services", "visible": true, "title": "How I can help", "limit": 3 },
-      { "key": "portfolio", "visible": true, "title": "Featured work", "limit": 3 },
-      { "key": "testimonials", "visible": true, "title": "Kind words", "limit": 3 },
-      { "key": "contact", "visible": true, "title": "Let's work together", "limit": 0 }
+      {
+        "key": "about",
+        "visible": true,
+        "title": "About Me",
+        "subtitle": "Professional profile",
+        "limit": 0,
+        "buttons": [
+          {
+            "label": "More details",
+            "link": "#/about"
+          }
+        ]
+      },
+      {
+        "key": "skills",
+        "visible": true,
+        "title": "Skills",
+        "subtitle": "My technical expertise",
+        "limit": 0,
+        "buttons": [
+          {
+            "label": "More details",
+            "link": "#/skills"
+          }
+        ]
+      },
+      {
+        "key": "experience",
+        "visible": true,
+        "title": "Experience & Education",
+        "subtitle": "16+ years in telecom and IT",
+        "limit": 0,
+        "buttons": [
+          {
+            "label": "Experience details",
+            "link": "#/experience"
+          },
+          {
+            "label": "Education details",
+            "link": "#/education"
+          }
+        ]
+      },
+      {
+        "key": "services",
+        "visible": true,
+        "title": "Services",
+        "subtitle": "What I deliver",
+        "limit": 0,
+        "buttons": [
+          {
+            "label": "More details",
+            "link": "#/services"
+          }
+        ]
+      },
+      {
+        "key": "portfolio",
+        "visible": true,
+        "title": "Portfolio",
+        "subtitle": "Selected work from 150+ projects",
+        "limit": 0,
+        "buttons": [
+          {
+            "label": "More details",
+            "link": "#/portfolio"
+          }
+        ]
+      },
+      {
+        "key": "cta",
+        "visible": true,
+        "title": "",
+        "subtitle": "",
+        "limit": 0,
+        "buttons": []
+      },
+      {
+        "key": "testimonials",
+        "visible": true,
+        "title": "Strengths",
+        "subtitle": "Highlights from supervisor reviews",
+        "limit": 0,
+        "buttons": []
+      },
+      {
+        "key": "contact",
+        "visible": true,
+        "title": "Contact Me",
+        "subtitle": "Get in touch",
+        "limit": 0,
+        "buttons": [
+          {
+            "label": "More details",
+            "link": "#/contact"
+          }
+        ]
+      }
     ]
   },
   "about": {
-    "title": "About me",
-    "subtitle": "A little about who I am and how I work.",
-    "image": "assets/uploads/about.svg",
-    "summary": "I'm a full-stack developer who loves turning ideas into clean, useful products. I care about performance, accessibility and code that is easy to maintain.",
-    "body": "I started building websites as a hobby and turned it into a career. Today I help startups and businesses plan, design and ship web applications end to end.\n\n## How I work\n\n- **Listen first.** I make sure I understand the goal before writing code.\n- **Ship in small steps.** You see progress every week.\n- **Keep it simple.** Simple systems are cheaper to run and easier to change.\n\nOutside of work you'll find me reading, travelling or learning something new.",
+    "title": "About Me",
+    "subtitle": "Full profile",
+    "image": "assets/uploads/about.jpg",
+    "summary": "Senior Manager of the IP Telephony department at Bangladesh Online (BEXIMCO IT Division), running nationwide IPTSP services end to end: softswitch and gateway administration, SIP security, least-cost routing, carrier interconnects and QoE monitoring. I pair telecom engineering with software skills, building Asterisk AMI services, Laravel back ends and Zoho CRM integrations, and I mentor teams toward high-availability operations.",
+    "body": "Senior Manager of the IP Telephony department at Bangladesh Online (BEXIMCO IT Division), running nationwide IPTSP services end to end: softswitch and gateway administration, SIP security, least-cost routing, carrier interconnects and QoE monitoring. I pair telecom engineering with software skills, building Asterisk AMI services, Laravel back ends and Zoho CRM integrations, and I mentor teams toward high-availability operations.",
     "facts": [
-      { "label": "Location", "value": "Dhaka, Bangladesh" },
-      { "label": "Languages", "value": "Bengali, English" },
-      { "label": "Freelance", "value": "Available" }
+      {
+        "label": "Location",
+        "value": "Savar, Dhaka, Bangladesh"
+      },
+      {
+        "label": "Languages",
+        "value": "Bengali (Native), English (Professional)"
+      },
+      {
+        "label": "Phone",
+        "value": "+880 1755 533 331, +880 1670 831 826"
+      }
     ]
   },
   "skills": {
     "title": "Skills",
-    "subtitle": "Technologies and tools I use every day.",
+    "subtitle": "All technical expertise",
     "groups": [
       {
-        "name": "Frontend",
-        "icon": "🎨",
+        "name": "Telecom & VoIP",
+        "icon": "📞",
+        "years": "16+ years",
         "items": [
-          { "name": "HTML & CSS", "level": 95 },
-          { "name": "JavaScript / TypeScript", "level": 90 },
-          { "name": "React / Next.js", "level": 88 },
-          { "name": "Vue", "level": 75 }
+          {
+            "name": "SIP & VoIP",
+            "level": 90,
+            "home": true
+          },
+          {
+            "name": "Asterisk & Call Center",
+            "level": 90,
+            "home": true
+          },
+          {
+            "name": "Softswitch, SS7 & E1",
+            "level": 85,
+            "home": true
+          },
+          {
+            "name": "Avaya IPO & Mitel",
+            "level": 80,
+            "home": true
+          }
         ]
       },
       {
-        "name": "Backend",
-        "icon": "⚙️",
+        "name": "Linux & Infrastructure",
+        "icon": "🖥️",
+        "years": "12+ years",
         "items": [
-          { "name": "Node.js", "level": 90 },
-          { "name": "PHP / Laravel", "level": 80 },
-          { "name": "Python", "level": 75 },
-          { "name": "REST & GraphQL APIs", "level": 88 }
+          {
+            "name": "Linux Administration",
+            "level": 88,
+            "home": true
+          },
+          {
+            "name": "IP Network & Firewall",
+            "level": 80,
+            "home": true
+          },
+          {
+            "name": "Bash Automation",
+            "level": 80,
+            "home": true
+          },
+          {
+            "name": "QoE Monitoring (MOS/Jitter)",
+            "level": 80,
+            "home": true
+          }
         ]
       },
       {
-        "name": "Data & DevOps",
-        "icon": "🗄️",
+        "name": "Development & Integration",
+        "icon": "💻",
+        "years": "6+ years",
         "items": [
-          { "name": "PostgreSQL / MySQL", "level": 85 },
-          { "name": "SQLite / MongoDB", "level": 80 },
-          { "name": "Docker", "level": 78 },
-          { "name": "Linux & Nginx", "level": 80 }
+          {
+            "name": "PHP / Laravel",
+            "level": 80,
+            "home": true
+          },
+          {
+            "name": "Python",
+            "level": 70,
+            "home": true
+          },
+          {
+            "name": "MySQL",
+            "level": 70,
+            "home": true
+          },
+          {
+            "name": "Zoho CRM & Webhooks",
+            "level": 80,
+            "home": true
+          }
+        ]
+      },
+      {
+        "name": "Leadership & Delivery",
+        "icon": "👥",
+        "years": "16+ years",
+        "items": [
+          {
+            "name": "Solution Development",
+            "level": 80,
+            "home": false
+          },
+          {
+            "name": "Team Leadership",
+            "level": 88,
+            "home": false
+          },
+          {
+            "name": "Project Management",
+            "level": 80,
+            "home": false
+          }
         ]
       }
     ],
-    "tools": ["Git", "VS Code", "Figma", "Postman", "AWS", "Vercel", "Jira"]
+    "tools": []
   },
   "experience": {
     "title": "Experience",
-    "subtitle": "Where I've worked and what I've done.",
+    "subtitle": "Career history",
     "items": [
       {
-        "role": "Senior Full-Stack Developer",
-        "company": "Acme Digital",
-        "location": "Remote",
-        "start": "2022",
+        "role": "Senior Manager, IP Telephony",
+        "company": "BEXIMCO IT Division (Bangladesh Online)",
+        "location": "",
+        "start": "Feb 2010",
         "end": "Present",
         "logo": "",
-        "description": "Lead developer on a SaaS platform used by 20,000+ customers. Rebuilt the dashboard in React and cut page load time by 60%.",
-        "tags": ["React", "Node.js", "PostgreSQL"]
+        "keyRole": "Lead nationwide IPTSP operations: softswitch/gateway administration, session analysis and debugging.",
+        "brief": "Lead nationwide IPTSP operations: softswitch/gateway administration, session analysis and debugging. Quality and least-cost routing, rate and number planning, SS7/E1, carrier collaboration with ICXs, IGWs and PSTN operators.",
+        "description": "- Lead nationwide IPTSP operations: softswitch/gateway administration, session analysis and debugging.\n- Quality and least-cost routing, rate and number planning, SS7/E1, carrier collaboration with ICXs, IGWs and PSTN operators.\n- Design and deliver call-center, IP PABX, IVR, conferencing and CRM-integrated solutions.\n- Mentor the technical team and coordinate with NOC, billing and software teams.",
+        "tags": [],
+        "home": true
       },
       {
-        "role": "Full-Stack Developer",
-        "company": "Bright Studio",
-        "location": "Dhaka",
-        "start": "2019",
-        "end": "2022",
+        "role": "Assistant Manager, Telecom & Networking",
+        "company": "Communications Technology Ltd",
+        "location": "",
+        "start": "Oct 2008",
+        "end": "Feb 2010",
         "logo": "",
-        "description": "Built e-commerce sites and custom CMS solutions for local and international clients.",
-        "tags": ["Laravel", "Vue", "MySQL"]
+        "keyRole": "Deployed unified communication platforms and soft switches; prepared government telephony tenders.",
+        "brief": "Deployed unified communication platforms and soft switches; prepared government telephony tenders. Project in-charge: BUET Exchange, British Council, Khulna University, University of Dhaka, BSMMU, United Hospital.",
+        "description": "- Deployed unified communication platforms and soft switches; prepared government telephony tenders.\n- Project in-charge: BUET Exchange, British Council, Khulna University, University of Dhaka, BSMMU, United Hospital.",
+        "tags": [],
+        "home": true
       },
       {
-        "role": "Web Developer",
-        "company": "Freelance",
-        "location": "Remote",
-        "start": "2017",
-        "end": "2019",
+        "role": "Support Engineer, Network Operation",
+        "company": "ISPROS Limited",
+        "location": "",
+        "start": "Sep",
+        "end": "Oct 2008",
         "logo": "",
-        "description": "Designed and developed websites for small businesses, from first sketch to launch.",
-        "tags": ["WordPress", "JavaScript"]
+        "keyRole": "Network element configuration, IP routing and performance monitoring.",
+        "brief": "Network element configuration, IP routing and performance monitoring.",
+        "description": "- Network element configuration, IP routing and performance monitoring.",
+        "tags": [],
+        "home": true
+      },
+      {
+        "role": "Intern Support Executive, NOC",
+        "company": "BDCOM Online Limited",
+        "location": "",
+        "start": "Feb",
+        "end": "Sep 2008",
+        "logo": "",
+        "keyRole": "Internship under the Ministry of Science and ICT, Government of Bangladesh.",
+        "brief": "Internship under the Ministry of Science and ICT, Government of Bangladesh.",
+        "description": "- Internship under the Ministry of Science and ICT, Government of Bangladesh.",
+        "tags": [],
+        "home": false
       }
-    ],
-    "educationTitle": "Education",
-    "education": [
+    ]
+  },
+  "education": {
+    "title": "Education",
+    "subtitle": "Degrees, certifications and training",
+    "items": [
       {
-        "degree": "B.Sc. in Computer Science",
-        "school": "Your University",
-        "start": "2013",
-        "end": "2017",
-        "description": ""
+        "degree": "Bachelor of Science (B.Sc.)",
+        "school": "Daffodil International University",
+        "year": "2008",
+        "duration": "2004 - 2008",
+        "dept": "Electronics and Telecommunication Engineering",
+        "logo": "",
+        "brief": "Electronics and Telecommunication Engineering",
+        "description": "B.Sc. in Electronics & Telecommunication Engineering.",
+        "home": true
+      },
+      {
+        "degree": "Communication Engineering (Professional Certification)",
+        "school": "University Grants Commission (UGC)",
+        "year": "2007",
+        "duration": "",
+        "dept": "Mobile communication, Microwave, Optical fiber",
+        "logo": "",
+        "brief": "Mobile communication, Microwave, Optical fiber",
+        "description": "",
+        "home": false
+      },
+      {
+        "degree": "Higher Secondary Certificate",
+        "school": "Savar Cantonment Public School and College",
+        "year": "2003",
+        "duration": "2001 - 2003",
+        "dept": "Science (Dhaka Board)",
+        "logo": "",
+        "brief": "Science (Dhaka Board)",
+        "description": "",
+        "home": false
+      },
+      {
+        "degree": "Secondary School Certificate",
+        "school": "Savar Cantonment Public School and College",
+        "year": "2001",
+        "duration": "1991 - 2001",
+        "dept": "Science (Dhaka Board)",
+        "logo": "",
+        "brief": "Science (Dhaka Board)",
+        "description": "",
+        "home": false
+      },
+      {
+        "degree": "CWNA Training",
+        "school": "Daffodil International University",
+        "year": "2006",
+        "duration": "",
+        "dept": "Wireless networking",
+        "logo": "",
+        "brief": "Wireless networking",
+        "description": "",
+        "home": false
+      },
+      {
+        "degree": "RHCE Training",
+        "school": "IBCS Primax, Dhanmondi, Dhaka",
+        "year": "2010",
+        "duration": "",
+        "dept": "Linux administration",
+        "logo": "",
+        "brief": "Linux administration",
+        "description": "Red Hat Certified Engineer training.",
+        "home": true
+      },
+      {
+        "degree": "CCNA Training",
+        "school": "CSL Training Institute, Dhanmondi, Dhaka",
+        "year": "2011",
+        "duration": "",
+        "dept": "Networking",
+        "logo": "",
+        "brief": "Networking",
+        "description": "",
+        "home": false
+      },
+      {
+        "degree": "IP Telephony Workshop",
+        "school": "Bangladesh Network Operator Group (bdNOG), BRAC Center INN, Gulshan",
+        "year": "2015",
+        "duration": "",
+        "dept": "IP Telephony",
+        "logo": "",
+        "brief": "IP Telephony",
+        "description": "",
+        "home": true
       }
     ]
   },
   "services": {
     "title": "Services",
-    "subtitle": "What I can do for you.",
+    "subtitle": "What I deliver",
     "items": [
-      { "icon": "💻", "title": "Web Applications", "description": "Custom web apps built with modern frameworks, fast and secure.", "price": "" },
-      { "icon": "🛒", "title": "E-commerce", "description": "Online stores with payments, inventory and an easy admin panel.", "price": "" },
-      { "icon": "📱", "title": "Responsive Websites", "description": "Beautiful sites that work perfectly on phones, tablets and desktops.", "price": "" },
-      { "icon": "🔌", "title": "APIs & Integrations", "description": "Connect your tools and data with clean, documented APIs.", "price": "" },
-      { "icon": "🚀", "title": "Performance & SEO", "description": "Make your existing site faster and easier to find on Google.", "price": "" },
-      { "icon": "🛠️", "title": "Maintenance", "description": "Ongoing updates, fixes and improvements so you can focus on business.", "price": "" }
+      {
+        "icon": "🖥️",
+        "title": "Linux  Administration",
+        "brief": "Server fleet management and hardening. Automation, monitoring and alerting. High-availability production telecom workloads. Access control and user lifecycle tooling.",
+        "description": "- Server fleet management and hardening.\n- Automation, monitoring and alerting.\n- High-availability production telecom workloads.\n- Access control and user lifecycle tooling.",
+        "price": "",
+        "home": true
+      },
+      {
+        "icon": "📞",
+        "title": "ITSP / IPTSP  Operations",
+        "brief": "Softswitch and media-gateway administration. Least-cost routing, rate and number planning. Carrier collaboration with ICXs, IGWs, PSTN. SS7/E1 and session debugging.",
+        "description": "- Softswitch and media-gateway administration.\n- Least-cost routing, rate and number planning.\n- Carrier collaboration with ICXs, IGWs, PSTN.\n- SS7/E1 and session debugging.",
+        "price": "",
+        "home": true
+      },
+      {
+        "icon": "🎧",
+        "title": "Call Center  & PBX",
+        "brief": "Hosted and on-site call centers. Clustered IP PABX and IVR design. Call blasting and tele-survey platforms. Conference systems.",
+        "description": "- Hosted and on-site call centers.\n- Clustered IP PABX and IVR design.\n- Call blasting and tele-survey platforms.\n- Conference systems.",
+        "price": "",
+        "home": true
+      },
+      {
+        "icon": "🔗",
+        "title": "CRM & Software  Integration",
+        "brief": "Asterisk AMI listener services. Laravel back ends and REST APIs. Zoho CRM/Flow webhooks and CDR sync. Mobile number portability integration.",
+        "description": "- Asterisk AMI listener services.\n- Laravel back ends and REST APIs.\n- Zoho CRM/Flow webhooks and CDR sync.\n- Mobile number portability integration.",
+        "price": "",
+        "home": true
+      },
+      {
+        "icon": "📊",
+        "title": "Presales  Consultancy",
+        "brief": "Tailored solution and architecture design. Government and enterprise tenders. Translating SIP designs into business value. Client onboarding and escalations.",
+        "description": "- Tailored solution and architecture design.\n- Government and enterprise tenders.\n- Translating SIP designs into business value.\n- Client onboarding and escalations.",
+        "price": "",
+        "home": true
+      },
+      {
+        "icon": "👥",
+        "title": "Team Mentoring  & Delivery",
+        "brief": "Technical training and skill-gap planning. Project planning and delivery. Coordination with NOC, billing and developers. Knowledge-sharing culture.",
+        "description": "- Technical training and skill-gap planning.\n- Project planning and delivery.\n- Coordination with NOC, billing and developers.\n- Knowledge-sharing culture.",
+        "price": "",
+        "home": true
+      }
     ]
   },
   "portfolio": {
     "title": "Portfolio",
-    "subtitle": "A selection of projects I'm proud of.",
+    "subtitle": "Projects and solutions",
     "items": [
-      { "title": "SaaS Analytics Dashboard", "category": "Web App", "image": "assets/uploads/project-1.svg", "summary": "Real-time analytics dashboard for a B2B SaaS product.", "description": "Designed and built a real-time dashboard with charts, filters and team permissions.\n\n- React + TypeScript frontend\n- Node.js API with PostgreSQL\n- 60% faster than the old version", "tags": ["React", "Node.js"], "liveUrl": "", "codeUrl": "", "featured": true },
-      { "title": "Fashion E-commerce Store", "category": "E-commerce", "image": "assets/uploads/project-2.svg", "summary": "Online store with 2,000+ products and local payment gateways.", "description": "A full online store with product search, cart, checkout and an admin panel for the shop owner.", "tags": ["Laravel", "Vue"], "liveUrl": "", "codeUrl": "", "featured": true },
-      { "title": "Clinic Booking System", "category": "Web App", "image": "assets/uploads/project-3.svg", "summary": "Appointment booking with SMS reminders.", "description": "Patients book appointments online and get reminders by SMS. Staff manage schedules from one screen.", "tags": ["Next.js", "Prisma"], "liveUrl": "", "codeUrl": "", "featured": true },
-      { "title": "Restaurant Website", "category": "Website", "image": "assets/uploads/project-4.svg", "summary": "Modern, mobile-first site with online menu.", "description": "A fast, responsive website with an editable menu and table reservation form.", "tags": ["HTML", "CSS", "JS"], "liveUrl": "", "codeUrl": "", "featured": false },
-      { "title": "Logistics API", "category": "Backend", "image": "assets/uploads/project-5.svg", "summary": "REST API powering a delivery tracking app.", "description": "A scalable API that tracks thousands of parcels a day and integrates with courier partners.", "tags": ["Node.js", "Docker"], "liveUrl": "", "codeUrl": "", "featured": false },
-      { "title": "Portfolio Template", "category": "Website", "image": "assets/uploads/project-6.svg", "summary": "Open-source portfolio anyone can edit.", "description": "A static portfolio with a no-code admin panel, hosted free on GitHub Pages.", "tags": ["JavaScript"], "liveUrl": "", "codeUrl": "", "featured": false }
+      {
+        "title": "Call Blaster Platform",
+        "category": "",
+        "image": "assets/uploads/project-1.jpg",
+        "summary": "Scalable outbound broadcast system dialing millions of numbers with CPS control, multi-campaign management and live dashboards.",
+        "description": "Led the team to build a scalable over-the-phone message broadcasting system for telemarketing campaigns. It dials millions of numbers in hours, runs multiple campaigns at once, and offers media changes, min/max ports, Calls-per-Second control, a real-time dashboard and rich reporting.",
+        "tags": [],
+        "liveUrl": "https://callblaster.bol-online.com/",
+        "codeUrl": "",
+        "home": true,
+        "gallery": []
+      },
+      {
+        "title": "IVR Blaster & Tele-survey",
+        "category": "",
+        "image": "assets/uploads/project-2.jpg",
+        "summary": "Automated interactive voice surveys with call transfer, survey reports and real-time analytics.",
+        "description": "Led the team to build an automated IVR broadcasting and tele-survey service. Returns survey reports or connects the called customer anywhere as designed, with simultaneous campaigns, a management tool and dashboard reporting.",
+        "tags": [],
+        "liveUrl": "",
+        "codeUrl": "",
+        "home": true,
+        "gallery": []
+      },
+      {
+        "title": "Asterisk to Zoho CRM Pipeline",
+        "category": "",
+        "image": "assets/uploads/project-3.jpg",
+        "summary": "AMI listener with transfer detection and post-call CDR delivery to Zoho Flow and internal APIs.",
+        "description": "AMI listener services with transfer detection and post-call CDR delivery to Zoho Flow and internal call-status APIs.",
+        "tags": [],
+        "liveUrl": "",
+        "codeUrl": "",
+        "home": true,
+        "gallery": []
+      },
+      {
+        "title": "MNP Fetching & Routing Integration",
+        "category": "",
+        "image": "",
+        "summary": "Mobile number portability lookup integrated with the core softswitch.",
+        "description": "Developed an MNP fetching system from the MNP operator, integrated with the core softswitch. Checks each call for portability and allocated Routing Number per Bangladesh Telecommunication Regulatory Commission rules, with periodic daily email reports.",
+        "tags": [],
+        "liveUrl": "",
+        "codeUrl": "",
+        "home": false,
+        "gallery": []
+      },
+      {
+        "title": "Clustered IP PABX, 13 Premises",
+        "category": "",
+        "image": "",
+        "summary": "Unified voice network across BEXIMCO group wings.",
+        "description": "Lead and administration of a clustered IP PABX network across 13 premises of the BEXIMCO group.",
+        "tags": [],
+        "liveUrl": "",
+        "codeUrl": "",
+        "home": false,
+        "gallery": []
+      }
     ]
   },
+  "cta": {
+    "title": "Need a voice or Linux expert?",
+    "subtitle": "Open to international opportunities. Let's talk.",
+    "image": "assets/uploads/cta.png",
+    "button": {
+      "label": "Contact Me",
+      "link": "#/contact"
+    }
+  },
   "testimonials": {
-    "title": "Testimonials",
+    "title": "Strengths",
+    "subtitle": "Highlights from supervisor reviews",
     "items": [
-      { "quote": "Shahriar delivered our platform ahead of schedule and was a pleasure to work with.", "name": "Jane Doe", "role": "CEO, Acme Digital", "photo": "" },
-      { "quote": "Clear communication, clean code, and great results. Highly recommended.", "name": "Rahim Khan", "role": "Founder, Bright Studio", "photo": "" },
-      { "quote": "Our new store is fast and our sales went up within a month.", "name": "Sara Ahmed", "role": "Owner, Style Hub", "photo": "" }
+      {
+        "quote": "Exceptionally resourceful and technically sound leader in core IP telephony systems, with strong growth in strategic alignment.",
+        "name": "Technical Leadership",
+        "role": "Annual performance review",
+        "photo": "",
+        "home": true
+      },
+      {
+        "quote": "Turns complex SIP architectures into commercial solutions, driving enterprise onboarding and new voice products.",
+        "name": "Business Value",
+        "role": "Annual performance review",
+        "photo": "",
+        "home": true
+      },
+      {
+        "quote": "Consistent delivery of strategic assignments with minimal oversight and exemplary punctuality.",
+        "name": "Reliability",
+        "role": "Annual performance review",
+        "photo": "",
+        "home": true
+      }
     ]
   },
   "contact": {
-    "title": "Contact",
-    "subtitle": "Have a project in mind? I'd love to hear about it.",
-    "email": "hello@example.com",
-    "phone": "+880 1XXX-XXXXXX",
-    "location": "Dhaka, Bangladesh",
-    "availability": "I usually reply within 24 hours.",
-    "formEndpoint": "",
+    "title": "Contact Me",
+    "subtitle": "Get in touch",
+    "email": "emailofshahriar@gmail.com",
+    "items": [
+      {
+        "label": "Email",
+        "icon": "email",
+        "value": "emailofshahriar@gmail.com",
+        "link": "mailto:emailofshahriar@gmail.com",
+        "home": true
+      },
+      {
+        "label": "Phone / WhatsApp",
+        "icon": "whatsapp",
+        "value": "+880 1755 533 331",
+        "link": "https://wa.me/8801755533331",
+        "home": true
+      },
+      {
+        "label": "LinkedIn",
+        "icon": "linkedin",
+        "value": "/in/Engr.Shahriar",
+        "link": "https://www.linkedin.com/in/engrshahriar/",
+        "home": true
+      },
+      {
+        "label": "Location",
+        "icon": "pin",
+        "value": "Savar, Dhaka, Bangladesh",
+        "link": "",
+        "home": false
+      }
+    ],
+    "availability": "",
+    "formEndpoint": "https://formsubmit.co/ajax/emailofshahriar@gmail.com",
     "showForm": true
   },
   "pages": []

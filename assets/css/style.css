@@ -247,3 +247,32 @@ h3 { font-size: 1.2rem; font-weight: 600; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 .page-hero + .section { padding-top: 0; }
+
+/* ===== Home briefs, buttons and detail links ===== */
+.card-top { display: flex; gap: .9rem; align-items: center; margin-bottom: .25rem; }
+.card-top .card-icon { margin-bottom: 0; }
+.card-top h3 { margin-bottom: 0; }
+.small-t { font-size: .9rem; }
+.mt { margin-top: .75rem; }
+.card { display: flex; flex-direction: column; }
+.card-foot { margin-top: auto; padding-top: 1rem; }
+.card-foot .link-more { font-size: .92rem; }
+.work-body .link-more { margin-top: .75rem; font-size: .92rem; }
+.key-role { margin-top: .75rem; font-weight: 500; }
+.sec-btns { margin-top: 2.25rem; }
+.period.inline { display: inline-block; margin: .75rem 0 0; width: fit-content; }
+.edu h3 { font-size: 1.05rem; }
+.tl-card { display: block; }
+.flash { animation: flash 2.2s ease; }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: none; } }
+.timeline li.flash { animation: none; }
+.timeline li.flash .tl-card { animation: flash 2.2s ease; }
+.work-ph { display: grid; place-items: center; font: 800 3rem var(--font-head); color: #fff; background: linear-gradient(135deg, var(--primary), var(--accent)); }
+.checks ul { list-style: none; padding-left: 0; }
+.checks li { padding-left: 1.6rem; position: relative; }
+.checks li::before { content: "✓"; position: absolute; left: 0; color: var(--primary); font-weight: 700; }
+.cta-split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem; align-items: center; text-align: left; }
+.cta-split .btn-row { justify-content: flex-start; }
+.cta-img img { max-height: 280px; width: auto; margin-inline: auto; position: relative; z-index: 1; }
+.typed { color: var(--accent); border-right: 2px solid var(--accent); padding-right: 2px; }
+@media (max-width: 760px) { .cta-split { grid-template-columns: 1fr; text-align: center; } .cta-split .btn-row { justify-content: center; } .cta-img img { max-height: 200px; } }

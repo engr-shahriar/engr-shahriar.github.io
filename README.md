@@ -4,7 +4,7 @@ A fast, responsive portfolio that you edit through a hidden no-code editor at `/
 
 - Pages: Home (a short version of every section), About, Skills, Experience, Services, Portfolio (with project detail pages and filters), Contact, plus any number of extra pages you create.
 - Content: `data/content.json` (a file-based database). Images: `assets/uploads/`.
-- Editor: `/admin/` saves drafts in the browser, shows a live preview, and publishes to GitHub in one commit.
+- Editor: `/admin/` (GitHub sign-in, allowed users and roles) saves drafts in the browser, shows a live preview, and publishes to GitHub in one commit.
 
 Start with **SETUP-GUIDE.md**.
 

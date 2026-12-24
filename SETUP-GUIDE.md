@@ -21,23 +21,33 @@ Why not SQLite? GitHub Pages can only show files; it cannot run a database progr
 5. Go to **Settings → Pages**. Under **Build and deployment**, set **Source** to *Deploy from a branch*, **Branch** to `main` and folder `/ (root)`, then **Save**.
 6. After 1 to 2 minutes, your site is live at the address from step 2.
 
-## 2. Create an access token for the editor (one time)
+## 2. Signing in to the editor
 
-The token is like a key that lets the editor save to *this one repository* only.
+The editor at `https://engr.shahriar.pro/admin/` (or `https://YOURUSERNAME.github.io/admin/`) shows a sign-in screen. Only GitHub accounts on the **allowed list** get in. Everyone else sees "Sorry, you are not allowed". You manage the list under **🔐 Editor access**:
 
-1. On GitHub, open your profile picture → **Settings** → **Developer settings** (bottom left) → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
-2. Name: `Portfolio editor`. Expiration: choose what you like (e.g. 1 year; you'll make a new one when it expires).
-3. **Repository access**: *Only select repositories* → pick your site's repository.
-4. **Permissions** → **Repository permissions** → **Contents**: set to **Read and write**. Leave everything else as it is.
-5. Click **Generate token** and copy it (it starts with `github_pat_`). GitHub shows it only once.
+- **Admin:** can change everything, including the allowed list.
+- **Editor:** sees only the sections you tick for them (for example, only Strengths).
+- Each person also needs **write access** to the repository on GitHub (repository → Settings → Collaborators) to publish.
 
-## 3. Connect the editor
+There are two ways to sign in.
 
-1. Open `https://YOURUSERNAME.github.io/admin/` (or `.../REPO-NAME/admin/`). Bookmark it. It isn't linked anywhere on your site.
-2. Click **⚙️ Connection & backup** (bottom left).
-3. Username and repository are usually filled in for you. Paste your token, then click **Save & test connection**. You should see **✅ Connected!**
+**A. "Sign in with GitHub" button (easiest every day).** This uses the GitHub OAuth app and Cloudflare worker from your earlier site. Their details are already filled in under 🔐 Editor access. One-time fix: on GitHub open **Settings → Developer settings → OAuth Apps →** your app, and set **Authorization callback URL** to your editor address, e.g. `https://engr.shahriar.pro/admin/`. If your worker only accepts requests from your old site address, add the new one there too.
 
-Do this once on each computer or browser you use. On a shared computer, click **Disconnect** when you're done.
+**B. Access token (always works).**
+1. On GitHub: profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. **Repository access**: *Only select repositories* → your site's repository.
+3. **Permissions → Repository permissions → Contents**: **Read and write**.
+4. Generate, copy it (starts with `github_pat_`), and paste it under "Use an access token instead" on the sign-in screen.
+
+Turn off "Keep me signed in" on shared computers, and use **⎋ Sign out** when you're done.
+
+### How safe is this?
+
+GitHub Pages only serves public files, so no page there can be truly password-locked. The editor's code can be seen by anyone, but that doesn't matter: **saving goes through GitHub, and GitHub only accepts changes from accounts with write access to your repository.** The sign-in screen and allowed list keep everyone else out of the editor. Even someone who tampered with the page in their browser could not change your live site. The editor role is a convenience for trusted helpers. Anyone you give write access to the repository could technically change any file.
+
+## 3. Where Publish saves
+
+Under **🔐 Editor access → Where your site is stored**: username `engr-shahriar`, repository `engr-shahriar.github.io`, branch `claude1`. **The branch must be the one chosen in GitHub Settings → Pages.** If you later move the site to `main`, change it here too.
 
 ## 4. Everyday editing
 
@@ -62,6 +72,10 @@ Every image box shows its best size. You can upload any photo. If its shape does
 | Browser tab icon | 512 × 512 | Square 1:1 |
 
 New images upload when you press **Publish**.
+
+## Home page: short versions with buttons
+
+The home page shows a short version of every section. Inside each section, the **Show on home page** switch on an item decides whether it appears there, and the **Short summary** is what the home page shows. Each home card has a **More details** link that opens the full entry on its own page. Under **Home page → Sections on the home page** you can reorder sections, hide them, and add, rename or remove the buttons under each one (for example "Experience details" and "Education details").
 
 ## Adding new pages and links
 
@@ -92,9 +106,9 @@ GitHub Pages cannot send emails by itself. Two options:
 
 The editor page itself is public but unlinked. It **cannot change anything without your token**, and the token lives only in your browser. Keep the token private. If you think it leaked, delete it on GitHub (Settings → Developer settings → Personal access tokens) and create a new one. You can also rename the `admin` folder to something only you know.
 
-## Using your own domain (optional)
+## Your own domain
 
-In the repository, open **Settings → Pages → Custom domain**, enter your domain, and follow GitHub's instructions for your domain's DNS settings.
+The `CNAME` file holds `engr.shahriar.pro`, copied from your earlier site, so GitHub Pages keeps using that domain. To change it, edit `CNAME` or use **Settings → Pages → Custom domain**.
 
 ## Trying it on your computer (optional)
 
