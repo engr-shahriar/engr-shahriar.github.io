@@ -245,6 +245,9 @@
       id: 'nav', group: 'Site', icon: '🧭', label: 'Menu & links',
       desc: 'The links in the top menu. Reorder with ↑ ↓, hide with the switch, or add links to other websites.',
       panels: [
+        { title: 'How menu links behave', path: ['site'], fields: [
+          { key: 'navMode', label: 'When a visitor clicks a page in the menu', type: 'select', options: [{ value: 'scroll', label: 'Jump to that section on the home page (one-page style)' }, { value: 'page', label: 'Open the full page' }], hint: 'With “Jump”, only the “More details” buttons open the full pages. Pages with no section on the home page always open in full.' }
+        ] },
         { title: 'Menu items', path: [], fields: [
           { key: 'nav', label: '', type: 'list', addLabel: 'Add a menu link', itemLabel: (i) => i.label || 'Link', isHidden: (i) => i.visible === false, newItem: () => ({ label: 'New link', type: 'link', target: 'https://', visible: true, newTab: true }), fields: [
             { key: 'label', label: 'Text in menu', type: 'text' },

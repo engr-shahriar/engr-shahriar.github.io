@@ -51,7 +51,17 @@
   function navHref(item) {
     if (item.type === 'link') return safeUrl(item.target);
     if (item.type === 'custom') return '#/p/' + item.target;
-    return item.target === 'home' ? '#/' : '#/' + item.target;
+    if (item.target === 'home') return '#/';
+    // Menu links jump to the section on the home page (like a one-page site) unless set otherwise.
+    const sec = homeSectionFor(item.target);
+    if ((C.site.navMode || 'scroll') === 'scroll' && sec) return '#/home/' + sec;
+    return '#/' + item.target;
+  }
+  function homeSectionFor(key) {
+    const list = ((C.home && C.home.sections) || []).filter(s => s.visible !== false);
+    if (list.some(s => s.key === key)) return key;
+    if (key === 'education' && list.some(s => s.key === 'experience')) return 'experience'; // education sits inside Experience on the home page
+    return '';
   }
   function linkAttrs(href, newTab) {
     const ext = /^https?:/i.test(href) || newTab;
@@ -86,7 +96,11 @@
       $('#burger').setAttribute('aria-expanded', open);
       $('#burger').innerHTML = icon(open ? 'close' : 'menu');
     };
-    $('#nav').addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+    $('#nav').addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      closeMenu();
+      if (a.getAttribute('href') === location.hash && showingHome) { e.preventDefault(); scrollToSection(location.hash.split('/')[2]); }
+    });
   }
   function closeMenu() {
     document.body.classList.remove('menu-open');
@@ -314,7 +328,7 @@
     const stats = (C.home && C.home.stats) || [];
     const roles = (h.typedRoles || []).filter(Boolean);
     let html = `
-      <section class="hero"><div class="container hero-grid">
+      <section class="hero" id="sec-home"><div class="container hero-grid">
         <div class="hero-text">
           ${h.badge ? `<span class="badge reveal"><i></i>${esc(h.badge)}</span>` : ''}
           <p class="greeting reveal">${esc(h.greeting || '')}</p>
@@ -330,7 +344,7 @@
       </section>`;
     for (const sec of (C.home.sections || [])) {
       if (sec.visible === false) continue;
-      if (blocks[sec.key]) html += blocks[sec.key](true, sec);
+      if (blocks[sec.key]) html += `<div class="home-sec" id="sec-${esc(sec.key)}" data-sec="${esc(sec.key)}">${blocks[sec.key](true, sec)}</div>`;
       else if (sec.key && sec.key.startsWith('page:')) {
         const p = (C.pages || []).find(pg => pg.slug === sec.key.slice(5));
         if (p) html += wrap(`${head(sec.title || p.title, sec.subtitle || p.subtitle)}<div class="prose reveal">${md(p.summary || p.body)}</div>${secButtons(sec, 'p/' + p.slug)}`);
@@ -375,11 +389,16 @@
   const notFound = () => `<section class="page-hero"><div class="container"><h1>Page not found</h1><p class="muted">That page doesn't exist.</p><a class="btn btn-primary" href="#/">Go home</a></div></section>`;
 
   /* ---------- Router ---------- */
+  let showingHome = false;
   function route() {
     const path = (location.hash || '#/').slice(1).replace(/^\/?/, '/');
     const parts = path.split('/').filter(Boolean);
+    const isHome = !parts.length || parts[0] === 'home';
+    closeMenu();
+    // Jumping between sections of the home page: just scroll, no reload.
+    if (isHome && showingHome) { scrollToSection(parts[1]); return; }
     let html;
-    if (!parts.length || parts[0] === 'home') html = homePage();
+    if (isHome) html = homePage();
     else if (parts[0] === 'work') html = workPage(parseInt(parts[1], 10));
     else if (parts[0] === 'p') html = customPage(decodeURIComponent(parts[1] || ''));
     else if (BUILT_IN.includes(parts[0]) && blocks[parts[0]]) html = fullPage(parts[0]);
@@ -388,16 +407,36 @@
     const main = $('#main');
     main.innerHTML = html;
     window.scrollTo(0, 0);
+    showingHome = isHome;
     // highlight active nav item
     const cur = '#/' + (parts[0] && parts[0] !== 'home' ? (parts[0] === 'work' ? 'portfolio' : parts.slice(0, parts[0] === 'p' ? 2 : 1).join('/')) : '');
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === cur));
     bindPage();
     reveal();
     typed();
+    if (isHome) { spy(); if (parts[1]) setTimeout(() => scrollToSection(parts[1]), 60); return; }
     if (parts[1] && parts[0] !== 'work' && parts[0] !== 'p') {
       const el = document.getElementById('item-' + parseInt(parts[1], 10));
       if (el) { el.classList.add('in', 'flash'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150); }
     }
+  }
+
+  function scrollToSection(key) {
+    const el = document.getElementById('sec-' + (key || 'home'));
+    if (!el) return;
+    el.querySelectorAll('.reveal').forEach(e => e.classList.add('in'));
+    const y = key ? el.getBoundingClientRect().top + scrollY - 70 : 0;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+  // Highlight the menu item of the home section currently on screen.
+  let spyIO;
+  function spy() {
+    if (spyIO) spyIO.disconnect();
+    if (!('IntersectionObserver' in window)) return;
+    const links = [...document.querySelectorAll('#nav a')];
+    const mark = (key) => links.forEach(a => a.classList.toggle('active', a.dataset.route === (key === 'home' ? '#/' : '#/home/' + key)));
+    spyIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id.slice(4)); }), { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('#sec-home, .home-sec').forEach(el => spyIO.observe(el));
   }
 
   let typeTimer;
@@ -465,7 +504,7 @@
     if (document.documentElement.classList.contains('is-preview')) {
       window.addEventListener('storage', e => {
         if (e.key !== window.PF.DRAFT_KEY || !e.newValue) return;
-        try { C = JSON.parse(e.newValue); const y = scrollY; applyTheme(); renderHeader(); renderFooter(); route(); scrollTo(0, y); } catch (err) { /* ignore */ }
+        try { C = JSON.parse(e.newValue); const y = scrollY; showingHome = false; applyTheme(); renderHeader(); renderFooter(); route(); scrollTo(0, y); } catch (err) { /* ignore */ }
       });
     }
   }).catch(err => {

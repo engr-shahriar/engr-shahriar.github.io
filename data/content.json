@@ -29,7 +29,8 @@
         "network": "email",
         "url": "mailto:emailofshahriar@gmail.com"
       }
-    ]
+    ],
+    "navMode": "scroll"
   },
   "access": {
     "users": [
