@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Site editor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Cpath d='M20 44l4-12 16-16 8 8-16 16z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="side" id="side">
+      <div class="brand"><span class="brand-mark">✎</span><div><strong>Site editor</strong><small>Your portfolio</small></div></div>
+      <nav id="tabs"></nav>
+      <div class="side-foot">
+        <button class="btn ghost full" id="btn-settings">⚙️ Connection &amp; backup</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="top">
+        <button class="btn ghost only-mobile" id="btn-menu" aria-label="Sections">☰</button>
+        <div class="status" id="status"></div>
+        <div class="top-actions">
+          <button class="btn ghost" id="btn-preview" title="See your changes before publishing">👁 Preview</button>
+          <button class="btn primary" id="btn-publish" title="Make your changes live">🚀 Publish</button>
+        </div>
+      </header>
+      <div class="banner" id="banner" hidden></div>
+      <section class="content" id="content"></section>
+    </div>
+  </div>
+
+  <!-- Dialogs -->
+  <dialog id="dlg-settings" class="dlg">
+    <form method="dialog" class="dlg-body" id="settings-form">
+      <h2>Connection &amp; backup</h2>
+      <p class="hint">To publish changes straight to your live site, connect this editor to the GitHub repository that hosts your site. You only do this once on each computer. SETUP-GUIDE.md explains each step.</p>
+      <div class="grid2">
+        <label>GitHub username<input name="owner" placeholder="e.g. shahriar" autocomplete="off"></label>
+        <label>Repository name<input name="repo" placeholder="e.g. shahriar.github.io" autocomplete="off"></label>
+      </div>
+      <div class="grid2">
+        <label>Branch<input name="branch" placeholder="main"></label>
+        <label>Access token<input name="token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+      </div>
+      <p class="hint">The token is kept only in this browser. Anyone using this computer's browser could publish to your site, so use your own device and click <b>Disconnect</b> on shared computers.</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="btn-test">Save &amp; test connection</button>
+        <button type="button" class="btn ghost" id="btn-disconnect">Disconnect</button>
+        <span id="test-result" class="hint"></span>
+      </div>
+      <hr>
+      <h3>Backup</h3>
+      <p class="hint">Download all your site's text and settings as one file, or restore from a backup. Images stay in your repository.</p>
+      <div class="row">
+        <button type="button" class="btn ghost" id="btn-export">⬇ Download backup</button>
+        <label class="btn ghost">⬆ Restore from backup<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+        <button type="button" class="btn danger-ghost" id="btn-discard">Discard unpublished changes</button>
+      </div>
+      <div class="dlg-foot"><button class="btn">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-crop" class="dlg wide">
+    <div class="dlg-body">
+      <h2>Adjust image</h2>
+      <p class="hint" id="crop-info"></p>
+      <div class="crop-stage"><canvas id="crop-canvas"></canvas></div>
+      <p class="hint">Drag the bright area to choose which part of the photo to keep.</p>
+      <div class="row end">
+        <button class="btn ghost" id="crop-cancel">Cancel</button>
+        <button class="btn ghost" id="crop-whole">Use whole image</button>
+        <button class="btn primary" id="crop-ok">Use this crop</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="../assets/js/common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+{
+  "site": {
+    "name": "Shahriar",
+    "role": "Full-Stack Developer",
+    "logoText": "Shahriar",
+    "logo": "",
+    "favicon": "",
+    "metaDescription": "Portfolio of Shahriar, full-stack developer building fast, modern web applications.",
+    "footerText": "Designed and built with care.",
+    "resumeUrl": "",
+    "theme": {
+      "primary": "#6366f1",
+      "accent": "#22d3ee",
+      "mode": "dark",
+      "font": "Inter",
+      "headingFont": "Space Grotesk",
+      "rounded": "large"
+    },
+    "social": [
+      { "network": "github", "url": "https://github.com/" },
+      { "network": "linkedin", "url": "https://linkedin.com/" },
+      { "network": "email", "url": "mailto:hello@example.com" }
+    ]
+  },
+  "nav": [
+    { "label": "Home", "type": "page", "target": "home", "visible": true },
+    { "label": "About", "type": "page", "target": "about", "visible": true },
+    { "label": "Skills", "type": "page", "target": "skills", "visible": true },
+    { "label": "Experience", "type": "page", "target": "experience", "visible": true },
+    { "label": "Services", "type": "page", "target": "services", "visible": true },
+    { "label": "Portfolio", "type": "page", "target": "portfolio", "visible": true },
+    { "label": "Contact", "type": "page", "target": "contact", "visible": true }
+  ],
+  "home": {
+    "hero": {
+      "greeting": "Hi, I'm",
+      "title": "Shahriar",
+      "subtitle": "I design and build fast, reliable web applications, from the database to the pixels.",
+      "image": "assets/uploads/profile.svg",
+      "badge": "Available for new projects",
+      "primaryButton": { "label": "See my work", "link": "#/portfolio" },
+      "secondaryButton": { "label": "Get in touch", "link": "#/contact" }
+    },
+    "stats": [
+      { "value": "8+", "label": "Years experience" },
+      { "value": "60+", "label": "Projects delivered" },
+      { "value": "30+", "label": "Happy clients" }
+    ],
+    "sections": [
+      { "key": "about", "visible": true, "title": "About me", "limit": 0 },
+      { "key": "skills", "visible": true, "title": "What I work with", "limit": 3 },
+      { "key": "experience", "visible": true, "title": "Recent experience", "limit": 3 },
+      { "key": "services", "visible": true, "title": "How I can help", "limit": 3 },
+      { "key": "portfolio", "visible": true, "title": "Featured work", "limit": 3 },
+      { "key": "testimonials", "visible": true, "title": "Kind words", "limit": 3 },
+      { "key": "contact", "visible": true, "title": "Let's work together", "limit": 0 }
+    ]
+  },
+  "about": {
+    "title": "About me",
+    "subtitle": "A little about who I am and how I work.",
+    "image": "assets/uploads/about.svg",
+    "summary": "I'm a full-stack developer who loves turning ideas into clean, useful products. I care about performance, accessibility and code that is easy to maintain.",
+    "body": "I started building websites as a hobby and turned it into a career. Today I help startups and businesses plan, design and ship web applications end to end.\n\n## How I work\n\n- **Listen first.** I make sure I understand the goal before writing code.\n- **Ship in small steps.** You see progress every week.\n- **Keep it simple.** Simple systems are cheaper to run and easier to change.\n\nOutside of work you'll find me reading, travelling or learning something new.",
+    "facts": [
+      { "label": "Location", "value": "Dhaka, Bangladesh" },
+      { "label": "Languages", "value": "Bengali, English" },
+      { "label": "Freelance", "value": "Available" }
+    ]
+  },
+  "skills": {
+    "title": "Skills",
+    "subtitle": "Technologies and tools I use every day.",
+    "groups": [
+      {
+        "name": "Frontend",
+        "icon": "🎨",
+        "items": [
+          { "name": "HTML & CSS", "level": 95 },
+          { "name": "JavaScript / TypeScript", "level": 90 },
+          { "name": "React / Next.js", "level": 88 },
+          { "name": "Vue", "level": 75 }
+        ]
+      },
+      {
+        "name": "Backend",
+        "icon": "⚙️",
+        "items": [
+          { "name": "Node.js", "level": 90 },
+          { "name": "PHP / Laravel", "level": 80 },
+          { "name": "Python", "level": 75 },
+          { "name": "REST & GraphQL APIs", "level": 88 }
+        ]
+      },
+      {
+        "name": "Data & DevOps",
+        "icon": "🗄️",
+        "items": [
+          { "name": "PostgreSQL / MySQL", "level": 85 },
+          { "name": "SQLite / MongoDB", "level": 80 },
+          { "name": "Docker", "level": 78 },
+          { "name": "Linux & Nginx", "level": 80 }
+        ]
+      }
+    ],
+    "tools": ["Git", "VS Code", "Figma", "Postman", "AWS", "Vercel", "Jira"]
+  },
+  "experience": {
+    "title": "Experience",
+    "subtitle": "Where I've worked and what I've done.",
+    "items": [
+      {
+        "role": "Senior Full-Stack Developer",
+        "company": "Acme Digital",
+        "location": "Remote",
+        "start": "2022",
+        "end": "Present",
+        "logo": "",
+        "description": "Lead developer on a SaaS platform used by 20,000+ customers. Rebuilt the dashboard in React and cut page load time by 60%.",
+        "tags": ["React", "Node.js", "PostgreSQL"]
+      },
+      {
+        "role": "Full-Stack Developer",
+        "company": "Bright Studio",
+        "location": "Dhaka",
+        "start": "2019",
+        "end": "2022",
+        "logo": "",
+        "description": "Built e-commerce sites and custom CMS solutions for local and international clients.",
+        "tags": ["Laravel", "Vue", "MySQL"]
+      },
+      {
+        "role": "Web Developer",
+        "company": "Freelance",
+        "location": "Remote",
+        "start": "2017",
+        "end": "2019",
+        "logo": "",
+        "description": "Designed and developed websites for small businesses, from first sketch to launch.",
+        "tags": ["WordPress", "JavaScript"]
+      }
+    ],
+    "educationTitle": "Education",
+    "education": [
+      {
+        "degree": "B.Sc. in Computer Science",
+        "school": "Your University",
+        "start": "2013",
+        "end": "2017",
+        "description": ""
+      }
+    ]
+  },
+  "services": {
+    "title": "Services",
+    "subtitle": "What I can do for you.",
+    "items": [
+      { "icon": "💻", "title": "Web Applications", "description": "Custom web apps built with modern frameworks, fast and secure.", "price": "" },
+      { "icon": "🛒", "title": "E-commerce", "description": "Online stores with payments, inventory and an easy admin panel.", "price": "" },
+      { "icon": "📱", "title": "Responsive Websites", "description": "Beautiful sites that work perfectly on phones, tablets and desktops.", "price": "" },
+      { "icon": "🔌", "title": "APIs & Integrations", "description": "Connect your tools and data with clean, documented APIs.", "price": "" },
+      { "icon": "🚀", "title": "Performance & SEO", "description": "Make your existing site faster and easier to find on Google.", "price": "" },
+      { "icon": "🛠️", "title": "Maintenance", "description": "Ongoing updates, fixes and improvements so you can focus on business.", "price": "" }
+    ]
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "subtitle": "A selection of projects I'm proud of.",
+    "items": [
+      { "title": "SaaS Analytics Dashboard", "category": "Web App", "image": "assets/uploads/project-1.svg", "summary": "Real-time analytics dashboard for a B2B SaaS product.", "description": "Designed and built a real-time dashboard with charts, filters and team permissions.\n\n- React + TypeScript frontend\n- Node.js API with PostgreSQL\n- 60% faster than the old version", "tags": ["React", "Node.js"], "liveUrl": "", "codeUrl": "", "featured": true },
+      { "title": "Fashion E-commerce Store", "category": "E-commerce", "image": "assets/uploads/project-2.svg", "summary": "Online store with 2,000+ products and local payment gateways.", "description": "A full online store with product search, cart, checkout and an admin panel for the shop owner.", "tags": ["Laravel", "Vue"], "liveUrl": "", "codeUrl": "", "featured": true },
+      { "title": "Clinic Booking System", "category": "Web App", "image": "assets/uploads/project-3.svg", "summary": "Appointment booking with SMS reminders.", "description": "Patients book appointments online and get reminders by SMS. Staff manage schedules from one screen.", "tags": ["Next.js", "Prisma"], "liveUrl": "", "codeUrl": "", "featured": true },
+      { "title": "Restaurant Website", "category": "Website", "image": "assets/uploads/project-4.svg", "summary": "Modern, mobile-first site with online menu.", "description": "A fast, responsive website with an editable menu and table reservation form.", "tags": ["HTML", "CSS", "JS"], "liveUrl": "", "codeUrl": "", "featured": false },
+      { "title": "Logistics API", "category": "Backend", "image": "assets/uploads/project-5.svg", "summary": "REST API powering a delivery tracking app.", "description": "A scalable API that tracks thousands of parcels a day and integrates with courier partners.", "tags": ["Node.js", "Docker"], "liveUrl": "", "codeUrl": "", "featured": false },
+      { "title": "Portfolio Template", "category": "Website", "image": "assets/uploads/project-6.svg", "summary": "Open-source portfolio anyone can edit.", "description": "A static portfolio with a no-code admin panel, hosted free on GitHub Pages.", "tags": ["JavaScript"], "liveUrl": "", "codeUrl": "", "featured": false }
+    ]
+  },
+  "testimonials": {
+    "title": "Testimonials",
+    "items": [
+      { "quote": "Shahriar delivered our platform ahead of schedule and was a pleasure to work with.", "name": "Jane Doe", "role": "CEO, Acme Digital", "photo": "" },
+      { "quote": "Clear communication, clean code, and great results. Highly recommended.", "name": "Rahim Khan", "role": "Founder, Bright Studio", "photo": "" },
+      { "quote": "Our new store is fast and our sales went up within a month.", "name": "Sara Ahmed", "role": "Owner, Style Hub", "photo": "" }
+    ]
+  },
+  "contact": {
+    "title": "Contact",
+    "subtitle": "Have a project in mind? I'd love to hear about it.",
+    "email": "hello@example.com",
+    "phone": "+880 1XXX-XXXXXX",
+    "location": "Dhaka, Bangladesh",
+    "availability": "I usually reply within 24 hours.",
+    "formEndpoint": "",
+    "showForm": true
+  },
+  "pages": []
+}
