@@ -86,7 +86,7 @@
 
   const SOCIAL_NETWORKS = ['github', 'linkedin', 'x', 'facebook', 'instagram', 'youtube', 'dribbble', 'behance', 'whatsapp', 'telegram', 'email', 'website'];
 
-  const FONTS = ['Inter', 'Poppins', 'Manrope', 'Space Grotesk', 'DM Sans', 'Outfit', 'Plus Jakarta Sans', 'Sora', 'IBM Plex Sans', 'Source Sans 3', 'JetBrains Mono', 'Playfair Display', 'Lora', 'Cormorant Garamond'];
+  const FONTS = ['Inter', 'Poppins', 'Manrope', 'Space Grotesk', 'DM Sans', 'Outfit', 'Plus Jakarta Sans', 'Sora', 'IBM Plex Sans', 'Source Sans 3', 'JetBrains Mono', 'Playfair Display', 'Lora', 'Cormorant Garamond', 'Syne', 'Fraunces', 'Unbounded', 'Nunito'];
 
   // Complete looks for the whole site. Picking one in the editor fills in its colours and fonts (still editable).
   const PRESETS = {
@@ -96,7 +96,31 @@
     terminal:  { label: 'Terminal (engineer console)', primary: '#22c55e', accent: '#a3e635', mode: 'dark', font: 'IBM Plex Sans', headingFont: 'JetBrains Mono', rounded: 'none' },
     glass:     { label: 'Glass (frosted panels)', primary: '#8b5cf6', accent: '#06b6d4', mode: 'dark', font: 'Plus Jakarta Sans', headingFont: 'Sora', rounded: 'large' },
     bold:      { label: 'Bold (outlined & punchy)', primary: '#111111', accent: '#facc15', mode: 'light', font: 'DM Sans', headingFont: 'Space Grotesk', rounded: 'medium' },
-    elegant:   { label: 'Elegant (serif headings)', primary: '#7c2d12', accent: '#b45309', mode: 'light', font: 'Source Sans 3', headingFont: 'Cormorant Garamond', rounded: 'medium' }
+    elegant:   { label: 'Elegant (serif headings)', primary: '#7c2d12', accent: '#b45309', mode: 'light', font: 'Source Sans 3', headingFont: 'Cormorant Garamond', rounded: 'medium' },
+    neon:      { label: 'Neon (cyber glow)', primary: '#ec4899', accent: '#22d3ee', mode: 'dark', font: 'Outfit', headingFont: 'Unbounded', rounded: 'medium' },
+    midnight:  { label: 'Midnight gold (luxury)', primary: '#d4a017', accent: '#f5d06f', mode: 'dark', font: 'Manrope', headingFont: 'Playfair Display', rounded: 'medium' },
+    ocean:     { label: 'Ocean (calm teal)', primary: '#0891b2', accent: '#2dd4bf', mode: 'dark', font: 'Plus Jakarta Sans', headingFont: 'Sora', rounded: 'large' },
+    sunset:    { label: 'Sunset (warm gradient)', primary: '#f97316', accent: '#e11d48', mode: 'light', font: 'DM Sans', headingFont: 'Syne', rounded: 'large' },
+    paper:     { label: 'Paper (editorial print)', primary: '#1c1917', accent: '#b91c1c', mode: 'light', font: 'Lora', headingFont: 'Fraunces', rounded: 'none' },
+    pastel:    { label: 'Pastel (soft & friendly)', primary: '#8b5cf6', accent: '#f472b6', mode: 'light', font: 'Nunito', headingFont: 'Poppins', rounded: 'large' },
+    forest:    { label: 'Forest (earthy green)', primary: '#15803d', accent: '#ca8a04', mode: 'light', font: 'Source Sans 3', headingFont: 'Lora', rounded: 'medium' }
+  };
+
+  // Page layouts and top-banner (hero) styles. "svg" is a tiny wireframe shown in the editor.
+  const W = (inner) => `<svg viewBox="0 0 60 40" aria-hidden="true">${inner}</svg>`;
+  const LAYOUTS = {
+    standard: { label: 'Standard (top menu)', svg: W('<rect x="2" y="2" width="56" height="5" rx="1" opacity=".5"/><rect x="8" y="11" width="44" height="11" rx="1"/><rect x="8" y="25" width="20" height="12" rx="1" opacity=".5"/><rect x="32" y="25" width="20" height="12" rx="1" opacity=".5"/>') },
+    wide:     { label: 'Wide (full width)', svg: W('<rect x="2" y="2" width="56" height="5" rx="1" opacity=".5"/><rect x="2" y="11" width="56" height="11" rx="1"/><rect x="2" y="25" width="27" height="12" rx="1" opacity=".5"/><rect x="31" y="25" width="27" height="12" rx="1" opacity=".5"/>') },
+    centered: { label: 'Centered (narrow column)', svg: W('<rect x="18" y="2" width="24" height="5" rx="1" opacity=".5"/><rect x="16" y="11" width="28" height="11" rx="1"/><rect x="16" y="25" width="28" height="5" rx="1" opacity=".5"/><rect x="16" y="32" width="28" height="5" rx="1" opacity=".5"/>') },
+    fullpage: { label: 'Full-page slides (one section per screen)', svg: W('<rect x="2" y="2" width="50" height="17" rx="1"/><rect x="2" y="21" width="50" height="17" rx="1" opacity=".5"/><circle cx="56" cy="14" r="1.6"/><circle cx="56" cy="20" r="1.6" opacity=".5"/><circle cx="56" cy="26" r="1.6" opacity=".5"/>') },
+    sidebar:  { label: 'Side menu (left panel)', svg: W('<rect x="2" y="2" width="14" height="36" rx="1" opacity=".5"/><rect x="20" y="4" width="38" height="13" rx="1"/><rect x="20" y="21" width="18" height="15" rx="1" opacity=".5"/><rect x="40" y="21" width="18" height="15" rx="1" opacity=".5"/>') }
+  };
+  const HEROES = {
+    split:      { label: 'Split (text + photo)', svg: W('<rect x="4" y="10" width="26" height="4" rx="1"/><rect x="4" y="17" width="20" height="3" rx="1" opacity=".5"/><rect x="4" y="24" width="12" height="5" rx="2" opacity=".7"/><circle cx="45" cy="20" r="11" opacity=".6"/>') },
+    centered:   { label: 'Centered (photo above)', svg: W('<circle cx="30" cy="10" r="6" opacity=".6"/><rect x="14" y="19" width="32" height="4" rx="1"/><rect x="19" y="26" width="22" height="3" rx="1" opacity=".5"/><rect x="24" y="32" width="12" height="5" rx="2" opacity=".7"/>') },
+    fullscreen: { label: 'Full-screen photo background', svg: W('<rect x="0" y="0" width="60" height="40" opacity=".35"/><rect x="12" y="14" width="36" height="5" rx="1"/><rect x="18" y="22" width="24" height="3" rx="1" opacity=".6"/><rect x="24" y="28" width="12" height="5" rx="2"/>') },
+    card:       { label: 'Card (framed panel)', svg: W('<rect x="4" y="5" width="52" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="13" width="22" height="4" rx="1"/><rect x="9" y="20" width="16" height="3" rx="1" opacity=".5"/><rect x="38" y="11" width="13" height="18" rx="2" opacity=".6"/>') },
+    minimal:    { label: 'Text only (big headline)', svg: W('<rect x="4" y="10" width="46" height="7" rx="1"/><rect x="4" y="21" width="34" height="3" rx="1" opacity=".5"/><rect x="4" y="28" width="12" height="5" rx="2" opacity=".7"/>') }
   };
 
   /* ---------- CV & résumé settings (defaults used until set in the editor) ---------- */
@@ -136,5 +160,10 @@
     return c;
   }
 
-  global.PF = { esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, DRAFT_KEY: 'portfolio-admin-draft' };
+  // Browser-storage names. Several sites can share one web address (e.g. user.github.io/ and
+  // user.github.io/colleague/), so a site in a sub-folder gets its own names; the root site keeps the plain ones.
+  const NS = location.pathname.replace(/\/(admin\/)?[^\/]*$/, '').replace(/^\//, '');
+  const key = (name) => NS ? name + ':' + NS : name;
+
+  global.PF = { esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
 })(window);

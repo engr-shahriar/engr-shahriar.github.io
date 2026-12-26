@@ -29,6 +29,8 @@
     root.style.setProperty('--primary', t.primary || '#6366f1');
     root.style.setProperty('--accent', t.accent || '#22d3ee');
     root.dataset.preset = t.preset || 'aurora';
+    root.dataset.layout = window.PF.LAYOUTS[t.layout] ? t.layout : 'standard';
+    root.dataset.hero = window.PF.HEROES[t.hero] ? t.hero : 'split';
     const radius = { none: '4px', medium: '12px', large: '20px' }[t.rounded] || '20px';
     root.style.setProperty('--radius', radius);
     const body = t.font || 'Inter', head = t.headingFont || body;
@@ -37,7 +39,7 @@
     const fams = [...new Set([body, head])].map(f => 'family=' + f.replace(/ /g, '+') + ':wght@400;500;600;700;800').join('&');
     $('#font-link').href = 'https://fonts.googleapis.com/css2?' + fams + '&display=swap';
 
-    const saved = localStorage.getItem('pf-theme');
+    const saved = localStorage.getItem(window.PF.key('pf-theme'));
     let mode = saved || t.mode || 'dark';
     if (mode === 'auto') mode = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     root.dataset.theme = mode;
@@ -90,7 +92,7 @@
     $('#theme-toggle').onclick = () => {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = next;
-      localStorage.setItem('pf-theme', next);
+      localStorage.setItem(window.PF.key('pf-theme'), next);
     };
     $('#burger').onclick = () => {
       const open = document.body.classList.toggle('menu-open');
@@ -329,7 +331,7 @@
     const stats = (C.home && C.home.stats) || [];
     const roles = (h.typedRoles || []).filter(Boolean);
     let html = `
-      <section class="hero" id="sec-home"><div class="container hero-grid">
+      <section class="hero${h.image ? ' has-img' : ''}" id="sec-home">${h.image ? `<div class="hero-bg" style="background-image:url('${esc(safeUrl(h.image).replace(/['()\\\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')))}')"></div>` : ''}<div class="container hero-grid">
         <div class="hero-text">
           ${h.badge ? `<span class="badge reveal"><i></i>${esc(h.badge)}</span>` : ''}
           <p class="greeting reveal">${esc(h.greeting || '')}</p>
@@ -409,6 +411,8 @@
     main.innerHTML = html;
     window.scrollTo(0, 0);
     showingHome = isHome;
+    document.documentElement.classList.toggle('on-home', isHome);
+    if (!isHome) { const d = document.getElementById('fp-dots'); if (d) d.remove(); }
     // highlight active nav item
     const cur = '#/' + (parts[0] && parts[0] !== 'home' ? (parts[0] === 'work' ? 'portfolio' : parts.slice(0, parts[0] === 'p' ? 2 : 1).join('/')) : '');
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === cur));
@@ -426,7 +430,8 @@
     const el = document.getElementById('sec-' + (key || 'home'));
     if (!el) return;
     el.querySelectorAll('.reveal').forEach(e => e.classList.add('in'));
-    const y = key ? el.getBoundingClientRect().top + scrollY - 70 : 0;
+    const side = document.documentElement.dataset.layout === 'sidebar' && innerWidth > 900;
+    const y = key ? el.getBoundingClientRect().top + scrollY - (side ? 0 : $('#header').offsetHeight) : 0;
     window.scrollTo({ top: y, behavior: 'smooth' });
   }
   // Highlight the menu item of the home section currently on screen.
@@ -435,9 +440,22 @@
     if (spyIO) spyIO.disconnect();
     if (!('IntersectionObserver' in window)) return;
     const links = [...document.querySelectorAll('#nav a')];
-    const mark = (key) => links.forEach(a => a.classList.toggle('active', a.dataset.route === (key === 'home' ? '#/' : '#/home/' + key)));
+    const secs = [...document.querySelectorAll('#sec-home, .home-sec')];
+    // Full-page layout: little dots on the right to jump between screens.
+    let dots = document.getElementById('fp-dots'); if (dots) dots.remove(); dots = null;
+    if (document.documentElement.dataset.layout === 'fullpage' && secs.length > 1) {
+      const name = (k) => { if (k === 'home') return 'Top'; const n = (C.nav || []).find(x => x.target === k); return n ? n.label : k.replace(/^page:/, ''); };
+      dots = document.createElement('nav'); dots.id = 'fp-dots'; dots.setAttribute('aria-label', 'Sections');
+      dots.innerHTML = secs.map(el => { const k = el.id.slice(4); return `<button type="button" data-k="${esc(k)}" title="${esc(name(k))}" aria-label="${esc(name(k))}"></button>`; }).join('');
+      dots.onclick = e => { const b = e.target.closest('button'); if (b) scrollToSection(b.dataset.k === 'home' ? '' : b.dataset.k); };
+      document.body.appendChild(dots);
+    }
+    const mark = (key) => {
+      links.forEach(a => a.classList.toggle('active', a.dataset.route === (key === 'home' ? '#/' : '#/home/' + key)));
+      if (dots) dots.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === key));
+    };
     spyIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id.slice(4)); }), { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('#sec-home, .home-sec').forEach(el => spyIO.observe(el));
+    secs.forEach(el => spyIO.observe(el));
   }
 
   let typeTimer;
@@ -480,7 +498,7 @@
     const c = cvCfg(), choices = cvChoices();
     let dlg = document.getElementById('cv-dlg');
     if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cv-dlg'; dlg.className = 'cv-dlg'; document.body.appendChild(dlg); }
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem('pf-visitor')) || {}; } catch (e) { }
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem(window.PF.key('pf-visitor'))) || {}; } catch (e) { }
     const tpls = window.PF.CV_TEMPLATES;
     dlg.innerHTML = `<form method="dialog" class="cv-form" id="cv-form">
       <button type="button" class="cv-x" aria-label="Close" data-close>${icon('close')}</button>
@@ -503,7 +521,7 @@
       e.preventDefault();
       const f = new FormData(form), doc = f.get('doc') || 'resume';
       const visitor = { name: (f.get('name') || '').trim(), email: (f.get('email') || '').trim(), company: (f.get('company') || '').trim() };
-      try { localStorage.setItem('pf-visitor', JSON.stringify(visitor)); } catch (err) { }
+      try { localStorage.setItem(window.PF.key('pf-visitor'), JSON.stringify(visitor)); } catch (err) { }
       const url = doc === 'file' ? safeUrl(C.site.resumeUrl) : `cv.html?doc=${doc}${f.get('tpl') ? '&tpl=' + f.get('tpl') : ''}&auto=1`;
       notifyDownload({ ...visitor, document: doc === 'file' ? 'PDF file' : (doc === 'cv' ? 'Full CV' : 'Résumé'), design: f.get('tpl') || 'recommended' });
       window.open(url, '_blank', 'noopener');

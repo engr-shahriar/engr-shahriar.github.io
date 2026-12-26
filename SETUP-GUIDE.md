@@ -97,7 +97,11 @@ GitHub Pages cannot send emails by itself. Two options:
 
 **Look & identity** sets your name, logo, colours, fonts, corner style, default dark or light mode, and social links.
 
-**Theme** (top of Look & identity) changes the whole site's style in one click: Aurora (glowing gradients), Minimal (clean and flat), Corporate (trusted blue), Terminal (engineer console), Glass (frosted panels), Bold (outlined and punchy) and Elegant (serif headings). Picking one also fills in matching colours and fonts, which you can still change. Click 👁 Preview to see it, then Publish.
+**Theme** (top of Look & identity) changes the whole site's style in one click: Aurora, Minimal, Corporate, Terminal, Glass, Bold, Elegant, Neon, Midnight gold, Ocean, Sunset, Paper, Pastel and Forest. Picking one also fills in matching colours and fonts, which you can still change. Click 👁 Preview to see it, then Publish.
+
+**Layout** (just below) works with any theme:
+- **Page layout:** Standard (menu on top), Wide (uses the full screen width), Centered (a narrow, focused column), Full-page slides (each home section fills the screen and snaps into place, with dots on the right to jump between them) and Side menu (the menu sits in a panel on the left; on phones it goes back to the top).
+- **Top banner style:** Split (text beside your photo), Centered (photo above the text), Full-screen photo background (your home photo fills the screen behind the text; use a wide 16:9 photo, at least 1920 × 1080), Card (the banner in a framed panel) and Text only (a big headline, no photo).
 
 ## CV and résumé
 

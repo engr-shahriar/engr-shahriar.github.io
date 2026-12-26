@@ -3,9 +3,9 @@
    published to GitHub (which then updates GitHub Pages) in one click. */
 (function () {
   'use strict';
-  const { esc, slugify, FONTS, SOCIAL_NETWORKS, DRAFT_KEY, PRESETS, CV_SECTIONS, CV_TEMPLATES, cvConfig } = window.PF;
+  const { esc, slugify, FONTS, SOCIAL_NETWORKS, DRAFT_KEY, PRESETS, CV_SECTIONS, CV_TEMPLATES, cvConfig, key } = window.PF;
   const $ = (s, el = document) => el.querySelector(s);
-  const GH_KEY = 'portfolio-admin-github';
+  const GH_KEY = key('portfolio-admin-github');
   const BUILT_IN_PAGES = [
     { value: 'home', label: 'Home' }, { value: 'about', label: 'About' }, { value: 'skills', label: 'Skills' },
     { value: 'experience', label: 'Experience' }, { value: 'education', label: 'Education' }, { value: 'services', label: 'Services' },
@@ -349,6 +349,10 @@
         { title: 'Theme', path: ['site', 'theme'], help: 'A theme changes the whole look of the site. Picking one also sets matching colours and fonts below, which you can still change.', fields: [
           { key: 'preset', label: 'Site theme', type: 'preset', wide: true }
         ] },
+        { title: 'Layout', path: ['site', 'theme'], help: 'How the pages are arranged. Works with every theme above. Click 👁 Preview to try them.', fields: [
+          { key: 'layout', label: 'Page layout', type: 'tiles', options: 'LAYOUTS', def: 'standard', wide: true },
+          { key: 'hero', label: 'Top banner style (home page)', type: 'tiles', options: 'HEROES', def: 'split', wide: true, hint: 'Full-screen uses your home page photo as the background. A wide photo (16:9, at least 1920 × 1080) looks best there.' }
+        ] },
         { title: 'Colours & style', path: ['site', 'theme'], fields: [
           { key: 'primary', label: 'Main colour', type: 'color' }, { key: 'accent', label: 'Accent colour', type: 'color' },
           { key: 'mode', label: 'Default look', type: 'select', options: [{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'auto', label: 'Follow visitor\u2019s device' }], hint: 'Visitors can still switch with the sun/moon button.' },
@@ -408,7 +412,7 @@
     const t = document.createElement('div'); t.className = 'toast ' + kind; t.innerHTML = msg;
     $('#toasts').appendChild(t); setTimeout(() => t.remove(), ms);
   }
-  const TOKEN_KEY = 'portfolio-admin-token';
+  const TOKEN_KEY = key('portfolio-admin-token');
   let ME = null; // the signed-in person: { login, role, sections }
   const repoCfg = () => {
     let o = {}; try { o = JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch (e) { }
@@ -529,6 +533,10 @@
         return `<div class="field wide"><div class="preset-grid">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="preset${k === cur ? ' on' : ''}" data-preset="${k}" data-target="${P}">
           <span class="sw" style="background:${p.mode === 'dark' ? '#0b0d14' : '#f7f8fc'}"><i style="background:${p.primary}"></i><i style="background:${p.accent}"></i><b style="font-family:'${p.headingFont}',sans-serif;color:${p.mode === 'dark' ? '#fff' : '#111'}">Aa</b></span>
           <span>${esc(p.label)}</span></button>`).join('')}</div></div>`;
+      }
+      case 'tiles': {
+        const all = window.PF[f.options], cur = all[v] ? v : f.def;
+        return `<div class="field wide">${label}<div class="tile-grid">${Object.entries(all).map(([k, o]) => `<button type="button" class="tile${k === cur ? ' on' : ''}" data-tile="${esc(k)}" data-target="${P}">${o.svg}<span>${esc(o.label)}</span></button>`).join('')}</div>${hint}</div>`;
       }
       case 'linkbtn':
         return `<div class="field"><a class="btn small" href="${esc(f.href)}" target="_blank" data-savefirst>${esc(f.label)}</a></div>`;
@@ -711,6 +719,7 @@
       ['primary', 'accent', 'mode', 'font', 'headingFont', 'rounded'].forEach(k => setAt(D, base.concat(k), p[k]));
       changed(true); toast('Theme applied. Click 👁 Preview to see it.', 'ok'); return;
     }
+    if (d.tile) { setAt(D, JSON.parse(d.target), d.tile); changed(true); toast('Layout changed. Click 👁 Preview to see it.', 'ok'); return; }
     if (d.emoji) { setAt(D, JSON.parse(d.target), d.emoji); changed(true); return; }
     if (d.action) {
       const base = JSON.parse(d.action), a = findAction(base, d.act);
@@ -964,7 +973,7 @@
   };
 
   /* ================= Top bar ================= */
-  $('#btn-preview').onclick = () => { saveDraft(); window.open('../?preview=1#/', 'portfolio-preview'); };
+  $('#btn-preview').onclick = () => { saveDraft(); window.open('../?preview=1#/', key('portfolio-preview')); };
   $('#btn-publish').onclick = publish;
   $('#btn-menu').onclick = () => $('#side').classList.toggle('open');
   $('#tabs').addEventListener('click', e => {
@@ -981,7 +990,9 @@
   function normalize(c) {
     c.home = c.home || { sections: [] }; c.nav = c.nav || []; c.pages = c.pages || [];
     c.access = c.access || { users: [] };
-    if (c.access.googleClientId === undefined) c.access.googleClientId = '850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com';
+    // Shahriar's own site had its Google client ID set before this field was saved in content.json.
+    const r = c.access.repo || {};
+    if (c.access.googleClientId === undefined && r.owner === 'engr-shahriar' && r.repo === 'engr-shahriar.github.io') c.access.googleClientId = '850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com';
     c.cv = cvConfig(c);
     c.site = c.site || {}; c.site.theme = c.site.theme || {}; c.site.theme.preset = c.site.theme.preset || 'aurora';
     return c;
@@ -1014,7 +1025,7 @@
     if (me.firstRun) { D.access.users = [{ login, role: 'admin', sections: [] }]; changed(false); toast('You were added as the first admin. Publish to save the allowed list.', 'ok', 8000); }
     enterApp(draft);
   }
-  const GTOKEN_KEY = 'portfolio-admin-google';
+  const GTOKEN_KEY = key('portfolio-admin-google');
   const worker = () => ((D && D.access && D.access.oauthWorker) || '').replace(/\/$/, '');
   function jwtPayload(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
   async function googleSignIn(idToken) {
