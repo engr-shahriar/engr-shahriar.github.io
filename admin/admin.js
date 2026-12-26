@@ -3,7 +3,7 @@
    published to GitHub (which then updates GitHub Pages) in one click. */
 (function () {
   'use strict';
-  const { esc, slugify, FONTS, SOCIAL_NETWORKS, DRAFT_KEY } = window.PF;
+  const { esc, slugify, FONTS, SOCIAL_NETWORKS, DRAFT_KEY, PRESETS, CV_SECTIONS, CV_TEMPLATES, cvConfig } = window.PF;
   const $ = (s, el = document) => el.querySelector(s);
   const GH_KEY = 'portfolio-admin-github';
   const BUILT_IN_PAGES = [
@@ -224,6 +224,55 @@
       ]
     },
     {
+      id: 'cv', group: 'Pages', icon: '📑', label: 'CV & résumé',
+      desc: 'Visitors can download a CV or résumé made automatically from your site content, in the design you choose. A résumé is short (1–2 pages, your best points for one job); a CV is your complete career history. Before downloading, visitors give their name and email and you get an email.',
+      panels: [
+        { title: 'Download button', path: ['cv'], fields: [
+          { key: 'enabled', label: 'Show the download button', type: 'toggle', defaultOn: true },
+          { key: 'buttonLabel', label: 'Button text', type: 'text' },
+          { key: 'showInHero', label: 'In the top banner', type: 'toggle', defaultOn: true },
+          { key: 'showInAbout', label: 'In About', type: 'toggle', defaultOn: true },
+          { key: 'source', label: 'What visitors can download', type: 'select', rerender: true, options: [{ value: 'generated', label: 'CV / résumé made from my site' }, { value: 'file', label: 'Only my uploaded PDF' }, { value: 'both', label: 'Both' }] },
+          { key: 'visitorChoice', label: 'Let visitors pick the design', type: 'toggle', defaultOn: true },
+          { key: 'headline', label: 'Headline under your name (optional)', type: 'text', wide: true, hint: 'Leave empty to use your job title.' },
+          { key: 'photo', label: 'Include my photo', type: 'toggle', defaultOn: true }
+        ] },
+        { title: 'Who downloaded it', path: ['cv'], help: 'Visitors type their name and email. You get an email with those plus their IP address, device and approximate location (needs the sign-in helper, see SETUP-GUIDE). Without the helper, the email comes through your contact form service, without IP and location.', fields: [
+          { key: 'requireDetails', label: 'Ask for name and email first', type: 'toggle', defaultOn: true },
+          { key: 'notice', label: 'Privacy note shown on the form', type: 'textarea', wide: true, hint: 'Recommended: many countries (e.g. GDPR in Europe) require telling people what you record.' }
+        ] },
+        { title: 'Uploaded PDF (optional)', path: ['site'], fields: [
+          { key: 'resumeUrl', label: 'Your own CV file', type: 'file', accept: '.pdf', wide: true, hint: 'Used when “What visitors can download” includes your uploaded PDF.' }
+        ] },
+        { title: 'Résumé', path: ['cv', 'resume'], help: 'Pick the sections, their order (↑ ↓), and how much detail each shows. “Short” uses the short summaries; “Full” uses all details.', fields: [
+          { key: 'enabled', label: 'Offer this to visitors', type: 'toggle', defaultOn: true },
+          { key: 'label', label: 'Name shown to visitors', type: 'text' },
+          { key: 'template', label: 'Design', type: 'select', options: () => Object.entries(CV_TEMPLATES).map(([value, label]) => ({ value, label })) },
+          { type: 'linkbtn', label: '👁 Preview Résumé', href: '../cv.html?doc=resume&preview=1' },
+          { key: 'sections', label: 'Sections', type: 'list', wide: true, addLabel: 'Add a section', itemLabel: (i) => (i.title || CV_SECTIONS[i.key] || i.key) + (i.detail === 'full' ? ' · full' : ' · short') + (i.limit ? ' · max ' + i.limit : ''), isHidden: (i) => i.visible === false, newItem: () => ({ key: 'skills', title: '', visible: true, limit: 0, detail: 'brief' }), fields: [
+            { key: 'key', label: 'Section', type: 'select', options: () => Object.entries(CV_SECTIONS).map(([value, label]) => ({ value, label })) },
+            { key: 'title', label: 'Heading (optional)', type: 'text' },
+            { key: 'detail', label: 'Detail', type: 'select', options: [{ value: 'brief', label: 'Short' }, { value: 'full', label: 'Full' }] },
+            { key: 'limit', label: 'Max items (0 = all)', type: 'number', min: 0, max: 50 },
+            { key: 'visible', label: 'Include', type: 'toggle', defaultOn: true, rerender: true }
+          ] }
+        ] },
+        { title: 'Full CV', path: ['cv', 'cv'], help: 'Pick the sections, their order (↑ ↓), and how much detail each shows. “Short” uses the short summaries; “Full” uses all details.', fields: [
+          { key: 'enabled', label: 'Offer this to visitors', type: 'toggle', defaultOn: true },
+          { key: 'label', label: 'Name shown to visitors', type: 'text' },
+          { key: 'template', label: 'Design', type: 'select', options: () => Object.entries(CV_TEMPLATES).map(([value, label]) => ({ value, label })) },
+          { type: 'linkbtn', label: '👁 Preview Full CV', href: '../cv.html?doc=cv&preview=1' },
+          { key: 'sections', label: 'Sections', type: 'list', wide: true, addLabel: 'Add a section', itemLabel: (i) => (i.title || CV_SECTIONS[i.key] || i.key) + (i.detail === 'full' ? ' · full' : ' · short') + (i.limit ? ' · max ' + i.limit : ''), isHidden: (i) => i.visible === false, newItem: () => ({ key: 'skills', title: '', visible: true, limit: 0, detail: 'brief' }), fields: [
+            { key: 'key', label: 'Section', type: 'select', options: () => Object.entries(CV_SECTIONS).map(([value, label]) => ({ value, label })) },
+            { key: 'title', label: 'Heading (optional)', type: 'text' },
+            { key: 'detail', label: 'Detail', type: 'select', options: [{ value: 'brief', label: 'Short' }, { value: 'full', label: 'Full' }] },
+            { key: 'limit', label: 'Max items (0 = all)', type: 'number', min: 0, max: 50 },
+            { key: 'visible', label: 'Include', type: 'toggle', defaultOn: true, rerender: true }
+          ] }
+        ] },
+      ]
+    },
+    {
       id: 'pages', group: 'Pages', icon: '📄', label: 'Extra pages',
       desc: 'Create any new page (e.g. Blog, Certificates, Now). After creating one, press “Add to menu” so visitors can find it.',
       panels: [
@@ -266,8 +315,9 @@
       desc: 'Who may sign in to this editor. People sign in with their GitHub account. Anyone not on this list is turned away.',
       panels: [
         { title: 'Allowed people', path: ['access'], help: 'Admins can change everything, including this list. Editors only see the sections you tick for them. Each person also needs “write” access to the repository on GitHub (Settings → Collaborators) to publish.', fields: [
-          { key: 'users', label: '', type: 'list', addLabel: 'Add a person', itemLabel: (i) => `@${i.login || '…'} · ${i.role === 'admin' ? 'Admin' : 'Editor'}`, newItem: () => ({ login: '', role: 'editor', sections: [] }), fields: [
-            { key: 'login', label: 'GitHub username', type: 'text' },
+          { key: 'users', label: '', type: 'list', addLabel: 'Add a person', itemLabel: (i) => `${i.provider === 'google' ? 'Google: ' + (i.login || '…') : 'GitHub: @' + (i.login || '…')} · ${i.role === 'admin' ? 'Admin' : 'Editor'}`, newItem: () => ({ provider: 'google', login: '', role: 'editor', sections: [] }), fields: [
+            { key: 'provider', label: 'Signs in with', type: 'select', rerender: true, options: [{ value: 'github', label: 'GitHub account' }, { value: 'google', label: 'Google account' }] },
+            { key: 'login', label: 'GitHub username, or Google email address', type: 'text' },
             { key: 'role', label: 'Role', type: 'select', rerender: true, options: [{ value: 'admin', label: 'Admin: everything' }, { value: 'editor', label: 'Editor: only ticked sections' }] },
             { key: 'sections', label: 'Sections this editor may change', type: 'checks', wide: true, showIf: (i) => i.role !== 'admin', options: () => SECTIONS.filter(x => x.panels && !x.adminOnly).map(x => ({ value: x.id, label: x.label })) }
           ] }
@@ -275,9 +325,12 @@
         { title: 'Where your site is stored', path: ['access', 'repo'], help: 'The GitHub repository and branch that GitHub Pages shows. Publish saves here.', fields: [
           { key: 'owner', label: 'GitHub username', type: 'text' }, { key: 'repo', label: 'Repository', type: 'text' }, { key: 'branch', label: 'Branch', type: 'text' }
         ] },
+        { title: '“Sign in with Google” button', path: ['access'], help: 'Google users publish through your sign-in helper (Cloudflare worker), which checks this list again on the server. See SETUP-GUIDE.', fields: [
+          { key: 'googleClientId', label: 'Google OAuth Client ID', type: 'text', wide: true, hint: 'From Google Cloud Console → APIs & Services → Credentials. Add your site address under “Authorized JavaScript origins”.' }
+        ] },
         { title: '“Sign in with GitHub” button (optional)', path: ['access'], help: 'Needs a GitHub OAuth app and a small sign-in helper (your Cloudflare worker). Without them, people sign in with an access token instead.', fields: [
           { key: 'oauthClientId', label: 'OAuth app Client ID', type: 'text' },
-          { key: 'oauthWorker', label: 'Sign-in helper address', type: 'url' }
+          { key: 'oauthWorker', label: 'Sign-in helper address (Cloudflare worker)', type: 'url', hint: 'Also used for Google publishing and CV download emails.' }
         ] }
       ]
     },
@@ -288,11 +341,13 @@
         { title: 'Identity', path: ['site'], fields: [
           { key: 'name', label: 'Your name', type: 'text' }, { key: 'role', label: 'Your job title', type: 'text' },
           { key: 'logoText', label: 'Logo text', type: 'text', hint: 'Shown when no logo image is uploaded.' },
-          { key: 'resumeUrl', label: 'CV / résumé', type: 'file', accept: '.pdf', hint: 'Upload a PDF or paste a link. Adds a “Download CV” button on About.' },
           { key: 'logo', label: 'Logo image (optional)', ...img('free', 400, 100, { contain: true, hint: 'A wide PNG or SVG with a transparent background. Shown 40px tall.' }), wide: true },
           { key: 'favicon', label: 'Browser tab icon', ...img('1:1', 512, 512, { contain: true, hint: 'A simple square icon.' }), wide: true },
           { key: 'metaDescription', label: 'Description for Google', type: 'textarea', wide: true, hint: 'One or two sentences shown in search results.' },
           { key: 'footerText', label: 'Footer text', type: 'text', wide: true }
+        ] },
+        { title: 'Theme', path: ['site', 'theme'], help: 'A theme changes the whole look of the site. Picking one also sets matching colours and fonts below, which you can still change.', fields: [
+          { key: 'preset', label: 'Site theme', type: 'preset', wide: true }
         ] },
         { title: 'Colours & style', path: ['site', 'theme'], fields: [
           { key: 'primary', label: 'Main colour', type: 'color' }, { key: 'accent', label: 'Accent colour', type: 'color' },
@@ -364,7 +419,7 @@
   };
   const getToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
   const gh = () => ({ ...repoCfg(), token: getToken() });
-  const connected = () => { const g = gh(); return !!(g.owner && g.repo && g.token && ME); };
+  const connected = () => { const g = gh(); if (ME && ME.provider === 'google') return !!(D && D.access && D.access.oauthWorker); return !!(g.owner && g.repo && g.token && ME); };
 
   /* ================= Draft saving ================= */
   let saveTimer;
@@ -389,7 +444,7 @@
     const dirty = isDirty();
     const g = gh();
     $('#status').innerHTML = [
-      ME ? `<span class="pill ok">● @${esc(ME.login)} · ${esc(g.owner)}/${esc(g.repo)} (${esc(g.branch)})</span>` : `<span class="pill off">○ Not signed in</span>`,
+      ME ? `<span class="pill ok">● ${ME.provider === 'google' ? esc(ME.login) : '@' + esc(ME.login)} · ${esc(g.owner)}/${esc(g.repo)} (${esc(g.branch)})</span>` : `<span class="pill off">○ Not signed in</span>`,
       dirty ? `<span class="pill warn">Unpublished changes</span>` : `<span>Everything is published</span>`
     ].join('');
     $('#btn-publish').classList.toggle('pulse', dirty);
@@ -469,6 +524,14 @@
         const opts = (typeof f.options === 'function' ? f.options() : f.options); const set = new Set(v || []);
         return `<div class="field${wide}">${label}<div class="checks-row" data-checks="${P}">${opts.map(o => `<label class="switch small"><input type="checkbox" data-check="1" value="${esc(o.value)}"${set.has(o.value) ? ' checked' : ''}> ${esc(o.label)}</label>`).join('')}</div>${hint}</div>`;
       }
+      case 'preset': {
+        const cur = v || 'aurora';
+        return `<div class="field wide"><div class="preset-grid">${Object.entries(PRESETS).map(([k, p]) => `<button type="button" class="preset${k === cur ? ' on' : ''}" data-preset="${k}" data-target="${P}">
+          <span class="sw" style="background:${p.mode === 'dark' ? '#0b0d14' : '#f7f8fc'}"><i style="background:${p.primary}"></i><i style="background:${p.accent}"></i><b style="font-family:'${p.headingFont}',sans-serif;color:${p.mode === 'dark' ? '#fff' : '#111'}">Aa</b></span>
+          <span>${esc(p.label)}</span></button>`).join('')}</div></div>`;
+      }
+      case 'linkbtn':
+        return `<div class="field"><a class="btn small" href="${esc(f.href)}" target="_blank" data-savefirst>${esc(f.label)}</a></div>`;
       case 'tags':
         return `<div class="field${wide}">${label}<input type="text" data-kind="tags" data-path="${P}" value="${esc((v || []).join(', '))}" placeholder="One, Two, Three">${hint}</div>`;
       case 'emoji':
@@ -549,7 +612,7 @@
   function renderStart() {
     const g = gh();
     return `
-      <div class="panel"><h2>Welcome, @${esc(ME ? ME.login : '')}</h2>
+      <div class="panel"><h2>Welcome, ${esc(ME ? (ME.name || (ME.provider === 'google' ? ME.login : '@' + ME.login)) : '')}</h2>
         <div class="steps">
           <div class="step"><div><b>Edit any section</b><p>Pick a section on the left. Change text, upload images, add or remove items. Use <b>Show on home page</b> inside a section to choose what the home page shows. Your work is saved automatically in this browser as a draft.</p></div></div>
           <div class="step"><div><b>Preview</b><p>Click <b>👁 Preview</b> to open your site with your changes. It updates live while you keep editing.</p></div></div>
@@ -611,6 +674,7 @@
     const rr = readInput(el); changed(rr);
   });
   content.addEventListener('click', e => {
+    if (e.target.closest('[data-savefirst]')) { saveDraft(); return; }
     const t = e.target.closest('button, [data-toggle]');
     if (!t) return;
     const d = t.dataset;
@@ -641,6 +705,12 @@
       changed(true); return;
     }
     if (d.clear) { setAt(D, JSON.parse(d.clear), ''); changed(true); return; }
+    if (d.preset) {
+      const p = PRESETS[d.preset], path = JSON.parse(d.target), base = path.slice(0, -1);
+      setAt(D, path, d.preset);
+      ['primary', 'accent', 'mode', 'font', 'headingFont', 'rounded'].forEach(k => setAt(D, base.concat(k), p[k]));
+      changed(true); toast('Theme applied. Click 👁 Preview to see it.', 'ok'); return;
+    }
     if (d.emoji) { setAt(D, JSON.parse(d.target), d.emoji); changed(true); return; }
     if (d.action) {
       const base = JSON.parse(d.action), a = findAction(base, d.act);
@@ -776,6 +846,7 @@
     // tidy: page slugs
     (D.pages || []).forEach(ensureSlug);
     const btn = $('#btn-publish'); btn.disabled = true; btn.textContent = '⏳ Publishing…';
+    if (ME.provider === 'google') { try { await publishViaWorker(btn); } finally { btn.disabled = false; btn.textContent = '🚀 Publish'; } return; }
     try {
       const g = gh(), branch = g.branch || 'main';
       const ref = await api('GET', `/git/ref/heads/${encodeURIComponent(branch)}`);
@@ -805,8 +876,32 @@
     } finally { btn.disabled = false; btn.textContent = '🚀 Publish'; }
   }
 
+  async function publishViaWorker(btn) {
+    if (ME.exp * 1000 < Date.now() + 30000) { toast('Your Google sign-in expired (they last one hour). Your changes are saved here: sign out, sign in again, then Publish.', 'warn', 10000); return; }
+    try {
+      const out = JSON.parse(JSON.stringify(D)), stamp = Date.now().toString(36), files = [];
+      collectUploads(out).forEach((u, n) => {
+        const name = `assets/uploads/${slugify(u.path.filter(p => typeof p === 'string').join('-'))}-${stamp}${n}.${EXT[u.mime] || 'bin'}`;
+        files.push({ path: name, base64: u.b64 }); setAt(out, u.path, name);
+      });
+      btn.textContent = '⏳ Saving…';
+      const r = await fetch(worker() + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ME.idToken },
+        body: JSON.stringify({ content: JSON.stringify(out, null, 2) + '\n', files, message: 'Update site content from editor (' + ME.login + ')' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || ('helper answered ' + r.status));
+      D = out; publishedJSON = JSON.stringify(D); localStorage.removeItem(DRAFT_KEY);
+      updateStatus(); renderSection(); setBanner('');
+      toast('🎉 Published! Your live site will show the changes in about a minute.', 'ok', 8000);
+    } catch (err) {
+      toast('Publishing failed: ' + esc(err.message) + '. Your changes are still saved here.', 'err', 10000);
+    }
+  }
+
   async function fetchLive() {
-    if (connected()) {
+    if (ME && ME.provider === 'google' && worker()) {
+      try { const r = await fetch(worker() + '/content', { headers: { Authorization: 'Bearer ' + ME.idToken }, cache: 'no-store' }); if (r.ok) return r.json(); } catch (e) { }
+    }
+    if (connected() && ME.provider !== 'google') {
       const g = gh();
       try {
         const r = await fetch(`https://api.github.com/repos/${g.owner}/${g.repo}/contents/data/content.json?ref=${encodeURIComponent(g.branch || 'main')}`, {
@@ -883,13 +978,19 @@
   /* ================= Start ================= */
   /* ================= Sign-in ================= */
   const say = (msg, kind) => { const m = $('#login-msg'); m.innerHTML = msg; m.className = 'hint ' + (kind || ''); };
+  function normalize(c) {
+    c.home = c.home || { sections: [] }; c.nav = c.nav || []; c.pages = c.pages || [];
+    c.access = c.access || { users: [] };
+    if (c.access.googleClientId === undefined) c.access.googleClientId = '850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com';
+    c.cv = cvConfig(c);
+    c.site = c.site || {}; c.site.theme = c.site.theme || {}; c.site.theme.preset = c.site.theme.preset || 'aurora';
+    return c;
+  }
   async function loadContent() {
-    const live = await fetchLive();
+    const live = normalize(await fetchLive());
     publishedJSON = JSON.stringify(live);
     const draft = localStorage.getItem(DRAFT_KEY);
-    D = draft ? JSON.parse(draft) : live;
-    D.home = D.home || { sections: [] }; D.nav = D.nav || []; D.pages = D.pages || [];
-    D.access = D.access || { users: [] };
+    D = draft ? normalize(JSON.parse(draft)) : JSON.parse(JSON.stringify(live));
     return { draft };
   }
   async function signIn(token, remember) {
@@ -898,7 +999,7 @@
     if (!r.ok) throw new Error(r.status === 401 ? 'That sign-in is not valid or has expired.' : 'GitHub did not answer (' + r.status + ').');
     const login = (await r.json()).login;
     const users = (D.access && D.access.users) || [];
-    let me = users.find(u => (u.login || '').toLowerCase() === login.toLowerCase());
+    let me = users.find(u => u.provider !== 'google' && (u.login || '').toLowerCase() === login.toLowerCase());
     (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
     ME = { login, role: 'admin', sections: [] }; // temporary, for the permission check below
     let repo;
@@ -908,13 +1009,41 @@
       ME = null; sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY);
       throw new Error(`Sorry, <b>@${esc(login)}</b> is not allowed to edit this site.`);
     }
-    ME = { login, role: me.role === 'admin' ? 'admin' : 'editor', sections: me.sections || [] };
+    ME = { login, provider: 'github', role: me.role === 'admin' ? 'admin' : 'editor', sections: me.sections || [] };
     const { draft } = await loadContent();
     if (me.firstRun) { D.access.users = [{ login, role: 'admin', sections: [] }]; changed(false); toast('You were added as the first admin. Publish to save the allowed list.', 'ok', 8000); }
     enterApp(draft);
   }
+  const GTOKEN_KEY = 'portfolio-admin-google';
+  const worker = () => ((D && D.access && D.access.oauthWorker) || '').replace(/\/$/, '');
+  function jwtPayload(t) { try { return JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))))); } catch (e) { return {}; } }
+  async function googleSignIn(idToken) {
+    const p = jwtPayload(idToken);
+    if (!p.email || !p.email_verified) throw new Error('Google did not confirm this email address.');
+    if (p.exp * 1000 < Date.now()) throw new Error('Your Google sign-in expired. Please sign in again.');
+    const users = (D.access && D.access.users) || [];
+    const me = users.find(u => u.provider === 'google' && (u.login || '').toLowerCase() === p.email.toLowerCase());
+    if (!me) throw new Error(`Sorry, <b>${esc(p.email)}</b> is not allowed to edit this site.`);
+    if (!worker()) throw new Error('Google sign-in needs the sign-in helper address under 🔐 Editor access.');
+    sessionStorage.setItem(GTOKEN_KEY, idToken);
+    ME = { login: p.email, name: p.name, provider: 'google', idToken, exp: p.exp, role: me.role === 'admin' ? 'admin' : 'editor', sections: me.sections || [] };
+    const { draft } = await loadContent();
+    enterApp(draft);
+  }
+  function setupGoogle() {
+    const id = D.access && D.access.googleClientId, box = $('#gbtn');
+    if (!id || !box) { if (box) box.hidden = true; return; }
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => {
+      google.accounts.id.initialize({ client_id: id, callback: async (resp) => { try { await googleSignIn(resp.credential); } catch (e) { say('❌ ' + e.message, 'err-t'); } } });
+      google.accounts.id.renderButton(box, { theme: 'outline', size: 'large', text: 'signin_with', width: 340 });
+    };
+    s.onerror = () => { box.innerHTML = '<p class="hint">Google sign-in could not load.</p>'; };
+    document.head.appendChild(s);
+  }
   function signOut() {
-    sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); ME = null;
+    sessionStorage.removeItem(TOKEN_KEY); localStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(GTOKEN_KEY); ME = null;
+    try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) { }
     location.replace(location.pathname);
   }
   function enterApp(draft) {
@@ -941,6 +1070,9 @@
     try { await loadContent(); }
     catch (e) { say('Could not load your site content. Make sure data/content.json exists.', 'err-t'); $('#login').hidden = false; return; }
     $('#login').hidden = false;
+    setupGoogle();
+    const gt = sessionStorage.getItem(GTOKEN_KEY);
+    if (gt) { try { await googleSignIn(gt); return; } catch (e) { sessionStorage.removeItem(GTOKEN_KEY); } }
     const q = new URLSearchParams(location.search);
     if (q.get('code')) { // coming back from "Sign in with GitHub"
       history.replaceState({}, '', location.pathname + location.hash);

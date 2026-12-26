@@ -86,7 +86,55 @@
 
   const SOCIAL_NETWORKS = ['github', 'linkedin', 'x', 'facebook', 'instagram', 'youtube', 'dribbble', 'behance', 'whatsapp', 'telegram', 'email', 'website'];
 
-  const FONTS = ['Inter', 'Poppins', 'Manrope', 'Space Grotesk', 'DM Sans', 'Outfit', 'Plus Jakarta Sans', 'Sora', 'Playfair Display', 'Lora'];
+  const FONTS = ['Inter', 'Poppins', 'Manrope', 'Space Grotesk', 'DM Sans', 'Outfit', 'Plus Jakarta Sans', 'Sora', 'IBM Plex Sans', 'Source Sans 3', 'JetBrains Mono', 'Playfair Display', 'Lora', 'Cormorant Garamond'];
 
-  global.PF = { esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, DRAFT_KEY: 'portfolio-admin-draft' };
+  // Complete looks for the whole site. Picking one in the editor fills in its colours and fonts (still editable).
+  const PRESETS = {
+    aurora:    { label: 'Aurora (glowing gradients)', primary: '#6366f1', accent: '#22d3ee', mode: 'dark', font: 'Inter', headingFont: 'Space Grotesk', rounded: 'large' },
+    minimal:   { label: 'Minimal (clean & flat)', primary: '#111827', accent: '#6b7280', mode: 'light', font: 'Inter', headingFont: 'Inter', rounded: 'medium' },
+    corporate: { label: 'Corporate (trusted blue)', primary: '#1d4ed8', accent: '#0ea5e9', mode: 'light', font: 'IBM Plex Sans', headingFont: 'IBM Plex Sans', rounded: 'medium' },
+    terminal:  { label: 'Terminal (engineer console)', primary: '#22c55e', accent: '#a3e635', mode: 'dark', font: 'IBM Plex Sans', headingFont: 'JetBrains Mono', rounded: 'none' },
+    glass:     { label: 'Glass (frosted panels)', primary: '#8b5cf6', accent: '#06b6d4', mode: 'dark', font: 'Plus Jakarta Sans', headingFont: 'Sora', rounded: 'large' },
+    bold:      { label: 'Bold (outlined & punchy)', primary: '#111111', accent: '#facc15', mode: 'light', font: 'DM Sans', headingFont: 'Space Grotesk', rounded: 'medium' },
+    elegant:   { label: 'Elegant (serif headings)', primary: '#7c2d12', accent: '#b45309', mode: 'light', font: 'Source Sans 3', headingFont: 'Cormorant Garamond', rounded: 'medium' }
+  };
+
+  /* ---------- CV & résumé settings (defaults used until set in the editor) ---------- */
+  const CV_SECTIONS = {
+    summary: 'Profile summary', stats: 'Key numbers', skills: 'Skills', experience: 'Experience', projects: 'Selected projects',
+    education: 'Education & training', services: 'What I offer', strengths: 'Strengths', details: 'Personal details'
+  };
+  const CV_TEMPLATES = {
+    modern: 'Modern (two columns with sidebar)',
+    ats: 'ATS-friendly (plain, one column)',
+    executive: 'Executive (elegant serif)',
+    technical: 'Technical (compact, skill bars)',
+    site: 'Website look (your site colours)'
+  };
+  const sec = (key, limit, detail, visible = true) => ({ key, visible, title: '', limit, detail });
+  const CV_DEFAULTS = {
+    enabled: true,
+    buttonLabel: 'Download CV / Résumé',
+    showInHero: true,
+    showInAbout: true,
+    source: 'generated',          // generated | file | both
+    visitorChoice: true,          // visitors may pick the design
+    requireDetails: true,         // ask name + email before download
+    notice: 'To send you this file, your name and email, plus basic technical details (IP address, device and approximate location), are shared with me so I know who downloaded it. Nothing is sold or shared with anyone else.',
+    headline: '',
+    photo: true,
+    resume: { enabled: true, label: 'Résumé (1–2 pages, concise)', template: 'modern',
+      sections: [sec('summary', 0, 'brief'), sec('skills', 0, 'brief'), sec('experience', 4, 'brief'), sec('projects', 3, 'brief'), sec('education', 3, 'brief'), sec('details', 0, 'brief')] },
+    cv: { enabled: true, label: 'Full CV (complete history)', template: 'executive',
+      sections: [sec('summary', 0, 'full'), sec('stats', 0, 'full'), sec('experience', 0, 'full'), sec('skills', 0, 'full'), sec('projects', 0, 'full'), sec('education', 0, 'full'), sec('services', 0, 'full'), sec('strengths', 0, 'full'), sec('details', 0, 'full')] }
+  };
+  function cvConfig(C) {
+    const c = JSON.parse(JSON.stringify(CV_DEFAULTS));
+    const u = (C && C.cv) || {};
+    Object.keys(u).forEach(k => { if (k !== 'resume' && k !== 'cv') c[k] = u[k]; });
+    ['resume', 'cv'].forEach(d => { if (u[d]) c[d] = { ...c[d], ...u[d] }; });
+    return c;
+  }
+
+  global.PF = { esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, DRAFT_KEY: 'portfolio-admin-draft' };
 })(window);

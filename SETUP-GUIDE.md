@@ -23,7 +23,7 @@ Why not SQLite? GitHub Pages can only show files; it cannot run a database progr
 
 ## 2. Signing in to the editor
 
-The editor at `https://engr.shahriar.pro/admin/` (or `https://YOURUSERNAME.github.io/admin/`) shows a sign-in screen. Only GitHub accounts on the **allowed list** get in. Everyone else sees "Sorry, you are not allowed". You manage the list under **🔐 Editor access**:
+The editor at `https://engr-shahriar.github.io/admin/` shows a sign-in screen. Only GitHub or Google accounts on the **allowed list** get in. Everyone else sees "Sorry, you are not allowed". You manage the list under **🔐 Editor access**:
 
 - **Admin:** can change everything, including the allowed list.
 - **Editor:** sees only the sections you tick for them (for example, only Strengths).
@@ -31,13 +31,15 @@ The editor at `https://engr.shahriar.pro/admin/` (or `https://YOURUSERNAME.githu
 
 There are two ways to sign in.
 
-**A. "Sign in with GitHub" button (easiest every day).** This uses the GitHub OAuth app and Cloudflare worker from your earlier site. Their details are already filled in under 🔐 Editor access. One-time fix: on GitHub open **Settings → Developer settings → OAuth Apps →** your app, and set **Authorization callback URL** to your editor address, e.g. `https://engr.shahriar.pro/admin/`. If your worker only accepts requests from your old site address, add the new one there too.
+**A. "Sign in with GitHub" button (easiest every day).** This uses the GitHub OAuth app and Cloudflare worker from your earlier site. Their details are already filled in under 🔐 Editor access. One-time fix: on GitHub open **Settings → Developer settings → OAuth Apps →** your app, and set **Authorization callback URL** to your editor address, `https://engr-shahriar.github.io/admin/`. If your worker only accepts requests from your old site address, add the new one there too.
 
 **B. Access token (always works).**
 1. On GitHub: profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
 2. **Repository access**: *Only select repositories* → your site's repository.
 3. **Permissions → Repository permissions → Contents**: **Read and write**.
 4. Generate, copy it (starts with `github_pat_`), and paste it under "Use an access token instead" on the sign-in screen.
+
+**C. "Sign in with Google".** Add a person under 🔐 Editor access → Allowed people, choose **Google**, and type their Gmail (or Google Workspace) address. They click the Google button and are in. Google people don't need a GitHub account: their Publish goes through your worker, which checks the allowed list again before saving. This needs the one-time worker setup in section 5. A Google sign-in lasts one hour, then they click the button again.
 
 Turn off "Keep me signed in" on shared computers, and use **⎋ Sign out** when you're done.
 
@@ -93,7 +95,37 @@ GitHub Pages cannot send emails by itself. Two options:
 
 ## Colours, fonts and look
 
-**Look & identity** sets your name, logo, CV (PDF), colours, fonts, corner style, default dark or light mode, and social links.
+**Look & identity** sets your name, logo, colours, fonts, corner style, default dark or light mode, and social links.
+
+**Theme** (top of Look & identity) changes the whole site's style in one click: Aurora (glowing gradients), Minimal (clean and flat), Corporate (trusted blue), Terminal (engineer console), Glass (frosted panels), Bold (outlined and punchy) and Elegant (serif headings). Picking one also fills in matching colours and fonts, which you can still change. Click 👁 Preview to see it, then Publish.
+
+## CV and résumé
+
+Open **📑 CV & résumé** in the editor.
+
+- **Résumé** = 1–2 pages, focused on recent and relevant work, short bullet points. Best for job applications.
+- **CV** = full history: every role with details, education, projects, services and more. Best for academic, government, senior or international roles.
+
+Choose what visitors can get: a **generated** CV/résumé made live from your site's information (always up to date), your **uploaded file** (PDF), or **both**. For each of résumé and CV you can pick the design, tick which sections appear, drag them into your order (↑ ↓ arrows), and set how many items show. Designs: **Modern** (two columns with a coloured sidebar), **ATS-friendly** (plain one column that job-portal robots read well), **Executive** (classic, serif), **Technical** (skill bars, engineer style) and **Like my website** (uses your site's colours). Use the **Preview résumé / Preview CV** buttons to check. Visitors can also pick a design if you allow it.
+
+The visitor clicks **Download CV / Résumé**, types their name and email, and their browser saves a PDF. You get an email saying who downloaded it, with their IP address, approximate location (city, country, network), device, browser, screen and time. This needs the worker setup below. Without it, the notice is sent through your contact form service (FormSubmit) instead, with the device details but without IP and location.
+
+The short privacy line under the form is editable. Keep it: collecting a name, email and IP address is personal data under privacy laws like GDPR, and telling visitors is the honest and legal way to do it.
+
+## 5. Your helper worker (Google sign-in and download emails)
+
+Your Cloudflare worker is a tiny free server. It already handles "Sign in with GitHub". The new version also checks Google sign-ins, saves for Google editors, and emails you on downloads. Do this once:
+
+1. **Replace the worker code.** dash.cloudflare.com → Workers & Pages → your worker (`ancient-bird-5316`) → **Edit code** → delete everything → paste the whole of `worker/worker.js` from this site → **Deploy**.
+2. **Add settings.** Worker → **Settings → Variables and Secrets → Add**. Use type *Secret* for the ones marked 🔒:
+   - `GH_CLIENT_ID` and 🔒 `GH_CLIENT_SECRET`: from your GitHub OAuth app (already set if GitHub sign-in works).
+   - `GOOGLE_CLIENT_ID`: the same Google client ID shown under 🔐 Editor access.
+   - 🔒 `GH_WRITE_TOKEN`: a fine-grained GitHub token (section 2B) with **Contents: Read and write** on this repository only. The worker uses it to save for Google editors.
+   - `REPO_OWNER` = `engr-shahriar`, `REPO_NAME` = `engr-shahriar.github.io`, `REPO_BRANCH` = `claude1`.
+   - 🔒 `RESEND_API_KEY`: make a free account at resend.com → API Keys → Create. `NOTIFY_EMAIL` = the address that should get download emails. Optional `MAIL_FROM` once you verify your own domain in Resend (until then emails come from onboarding@resend.dev and can only go to your Resend account's email).
+   - Optional `ALLOWED_ORIGINS`: your site addresses separated by commas, if you use a new domain. The defaults are engr-shahriar.github.io, engr.shahriar.pro and localhost:8000.
+3. **Google sign-in setup.** console.cloud.google.com → APIs & Services → **Credentials** → your OAuth 2.0 Client ID (Web application) → **Authorized JavaScript origins** → add `https://engr-shahriar.github.io` (and `https://engr.shahriar.pro` later) → Save. If you made a new client, paste its ID under 🔐 Editor access → Google client ID, and in the worker's `GOOGLE_CLIENT_ID`.
+4. **Publish once yourself with GitHub** after updating, so the new settings (CV, theme, Google) are saved to the live site before Google editors use it.
 
 ## Backups and undo
 

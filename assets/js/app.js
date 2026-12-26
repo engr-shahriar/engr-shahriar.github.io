@@ -28,6 +28,7 @@
     const root = document.documentElement;
     root.style.setProperty('--primary', t.primary || '#6366f1');
     root.style.setProperty('--accent', t.accent || '#22d3ee');
+    root.dataset.preset = t.preset || 'aurora';
     const radius = { none: '4px', medium: '12px', large: '20px' }[t.rounded] || '20px';
     root.style.setProperty('--radius', radius);
     const body = t.font || 'Inter', head = t.headingFont || body;
@@ -153,7 +154,7 @@
               ${(a.facts || []).length ? `<dl class="facts">${a.facts.map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('')}</dl>` : ''}
               <div class="btn-row">
                 ${brief ? (Array.isArray(opt.buttons) ? opt.buttons : [{ label: 'More details', link: '#/about' }]).filter(b => b.label).map((b, i) => `<a class="btn ${i ? 'btn-ghost' : 'btn-primary'}" ${linkAttrs(safeUrl(b.link))}>${esc(b.label)} ${icon('arrow')}</a>`).join('') : `<a class="btn btn-primary" href="#/contact">Get in touch ${icon('arrow')}</a>`}
-                ${C.site.resumeUrl ? `<a class="btn btn-ghost" ${linkAttrs(safeUrl(C.site.resumeUrl), true)}>${icon('download')} Download CV</a>` : ''}
+                ${cvButton('about')}
               </div>
             </div>
           </div>`);
@@ -335,7 +336,7 @@
           <h1 class="reveal"><span class="grad">${esc(h.title || C.site.name)}</span></h1>
           <p class="role reveal">${roles.length ? `${esc(h.typedPrefix || '')} <span class="typed" data-roles="${esc(JSON.stringify(roles))}">${esc(roles[0])}</span>` : esc(C.site.role || '')}</p>
           <p class="lead muted reveal">${esc(h.subtitle || '')}</p>
-          <div class="btn-row reveal">${btn(h.primaryButton, 'btn-primary')}${btn(h.secondaryButton, 'btn-ghost')}</div>
+          <div class="btn-row reveal">${btn(h.primaryButton, 'btn-primary')}${btn(h.secondaryButton, 'btn-ghost')}${cvButton('hero')}</div>
           <div class="socials reveal">${socialLinks()}</div>
         </div>
         ${h.image ? `<div class="hero-media reveal"><div class="blob"></div>${img(h.image, C.site.name, 'ratio-1x1')}</div>` : ''}
@@ -457,6 +458,93 @@
     };
     typeTimer = setTimeout(step, 1800);
   }
+
+  /* ---------- CV / résumé download (asks for name + email, then notifies the site owner) ---------- */
+  const cvCfg = () => window.PF.cvConfig(C);
+  function cvChoices() {
+    const c = cvCfg(), out = [];
+    if (c.source !== 'file') {
+      if (c.resume.enabled) out.push({ value: 'resume', label: c.resume.label });
+      if (c.cv.enabled) out.push({ value: 'cv', label: c.cv.label });
+    }
+    if (c.source !== 'generated' && C.site.resumeUrl) out.push({ value: 'file', label: 'PDF version' });
+    return out;
+  }
+  function cvButton(where) {
+    const c = cvCfg();
+    if (!c.enabled || !cvChoices().length) return '';
+    if ((where === 'hero' && c.showInHero === false) || (where === 'about' && c.showInAbout === false)) return '';
+    return `<button type="button" class="btn btn-ghost" data-cv>${icon('download')} ${esc(c.buttonLabel || 'Download CV')}</button>`;
+  }
+  function openCvDialog() {
+    const c = cvCfg(), choices = cvChoices();
+    let dlg = document.getElementById('cv-dlg');
+    if (!dlg) { dlg = document.createElement('dialog'); dlg.id = 'cv-dlg'; dlg.className = 'cv-dlg'; document.body.appendChild(dlg); }
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('pf-visitor')) || {}; } catch (e) { }
+    const tpls = window.PF.CV_TEMPLATES;
+    dlg.innerHTML = `<form method="dialog" class="cv-form" id="cv-form">
+      <button type="button" class="cv-x" aria-label="Close" data-close>${icon('close')}</button>
+      <h2>${esc(c.buttonLabel || 'Download CV')}</h2>
+      <fieldset class="cv-docs">${choices.map((o, i) => `<label class="cv-opt"><input type="radio" name="doc" value="${o.value}"${i === 0 ? ' checked' : ''}><span>${esc(o.label)}</span></label>`).join('')}</fieldset>
+      ${c.visitorChoice && c.source !== 'file' ? `<label class="cv-field" id="cv-tpl-wrap">Design<select name="tpl"><option value="">Recommended</option>${Object.entries(tpls).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>` : ''}
+      ${c.requireDetails !== false ? `
+      <label class="cv-field">Your name *<input name="name" required autocomplete="name" value="${esc(saved.name || '')}"></label>
+      <label class="cv-field">Your email *<input name="email" type="email" required autocomplete="email" value="${esc(saved.email || '')}"></label>
+      <label class="cv-field">Company / purpose (optional)<input name="company" value="${esc(saved.company || '')}"></label>
+      ${c.notice ? `<p class="cv-notice">${esc(c.notice)}</p>` : ''}` : ''}
+      <button class="btn btn-primary" type="submit">${icon('download')} Download</button>
+    </form>`;
+    const form = dlg.querySelector('form');
+    dlg.querySelector('[data-close]').onclick = () => dlg.close();
+    const tw = dlg.querySelector('#cv-tpl-wrap');
+    const syncTpl = () => { if (tw) tw.hidden = form.doc && form.querySelector('[name=doc]:checked').value === 'file'; };
+    form.addEventListener('change', syncTpl); syncTpl();
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const f = new FormData(form), doc = f.get('doc') || 'resume';
+      const visitor = { name: (f.get('name') || '').trim(), email: (f.get('email') || '').trim(), company: (f.get('company') || '').trim() };
+      try { localStorage.setItem('pf-visitor', JSON.stringify(visitor)); } catch (err) { }
+      const url = doc === 'file' ? safeUrl(C.site.resumeUrl) : `cv.html?doc=${doc}${f.get('tpl') ? '&tpl=' + f.get('tpl') : ''}&auto=1`;
+      notifyDownload({ ...visitor, document: doc === 'file' ? 'PDF file' : (doc === 'cv' ? 'Full CV' : 'Résumé'), design: f.get('tpl') || 'recommended' });
+      window.open(url, '_blank', 'noopener');
+      dlg.close();
+    };
+    dlg.showModal();
+  }
+  function deviceInfo() {
+    const n = navigator, s = screen;
+    return {
+      userAgent: n.userAgent, platform: (n.userAgentData && n.userAgentData.platform) || n.platform || '',
+      mobile: (n.userAgentData && n.userAgentData.mobile) || /Mobi|Android|iPhone/i.test(n.userAgent),
+      language: n.language, languages: (n.languages || []).join(', '),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, localTime: new Date().toString(),
+      screen: `${s.width}×${s.height} @${window.devicePixelRatio || 1}x`, viewport: `${innerWidth}×${innerHeight}`,
+      touch: 'ontouchstart' in window, cpuCores: n.hardwareConcurrency || '', memoryGB: n.deviceMemory || '',
+      page: location.href, referrer: document.referrer || '(direct)'
+    };
+  }
+  async function notifyDownload(v) {
+    if (cvCfg().requireDetails === false && !v.email) v.name = v.name || 'Anonymous visitor';
+    const payload = { ...v, site: C.site.name, device: deviceInfo() };
+    const worker = (C.access && C.access.oauthWorker || '').replace(/\/$/, '');
+    if (worker) {
+      try {
+        const r = await fetch(worker + '/cv-download', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if (r.ok) { const j = await r.json().catch(() => ({})); if (j.ok) return; }
+      } catch (e) { /* fall back below */ }
+    }
+    // Fallback: email through the contact form service (no IP / location in this case).
+    const ep = C.contact && C.contact.formEndpoint;
+    if (!ep) return;
+    const fd = new FormData();
+    fd.append('_subject', `${v.document} downloaded by ${v.name || 'a visitor'}`);
+    fd.append('name', v.name); fd.append('email', v.email); fd.append('company', v.company || '');
+    fd.append('document', v.document); fd.append('design', v.design);
+    Object.entries(payload.device).forEach(([k, val]) => fd.append('device_' + k, String(val)));
+    fd.append('_template', 'table'); fd.append('_captcha', 'false');
+    try { await fetch(ep, { method: 'POST', body: fd, keepalive: true, headers: { Accept: 'application/json' } }); } catch (e) { }
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-cv]')) openCvDialog(); });
 
   function bindPage() {
     const f = $('#filters');
