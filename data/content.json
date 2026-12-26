@@ -110,8 +110,8 @@
         "an ITSP Specialist",
         "a VoIP Solutions Architect"
       ],
-      "subtitle": "Linux, ITSP and IP telephony expert with 16+ years and 150+ projects delivering carrier-grade voice and infrastructure.",
-      "image": "assets/uploads/profile.png",
+      "subtitle": "Linux, ITSP and IP telephony expert with 18+ years and 300+ projects delivering carrier-grade voice and infrastructure.",
+      "image": "assets/uploads/home-hero-image-my3stn1k0.webp",
       "primaryButton": {
         "label": "Contact Me",
         "link": "#/contact"
@@ -133,6 +133,10 @@
       {
         "value": "13",
         "label": "Premises in clustered IP PABX"
+      },
+      {
+        "value": "10+",
+        "label": "New stat Section"
       }
     ],
     "sections": [
