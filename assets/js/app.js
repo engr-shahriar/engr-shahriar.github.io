@@ -544,10 +544,10 @@
   async function notifyDownload(v) {
     if (cvCfg().requireDetails === false && !v.email) v.name = v.name || 'Anonymous visitor';
     const payload = { ...v, site: C.site.name, device: deviceInfo() };
-    const worker = (C.access && C.access.oauthWorker || '').replace(/\/$/, '');
-    if (worker) {
+    const { helper, cvDownload } = window.PF.SITE;
+    if (helper) {
       try {
-        const r = await fetch(worker + '/cv-download', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const r = await fetch(helper + cvDownload, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         if (r.ok) { const j = await r.json().catch(() => ({})); if (j.ok) return; }
       } catch (e) { /* fall back below */ }
     }

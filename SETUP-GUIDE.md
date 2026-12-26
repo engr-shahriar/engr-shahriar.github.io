@@ -27,11 +27,12 @@ The editor at `https://engr-shahriar.github.io/admin/` shows a sign-in screen. O
 
 - **Admin:** can change everything, including the allowed list.
 - **Editor:** sees only the sections you tick for them (for example, only Strengths).
-- Each person also needs **write access** to the repository on GitHub (repository → Settings → Collaborators) to publish.
+- The list belongs to **this site only**. The other sites have their own lists.
+- People who sign in with **GitHub** also need write access to this site's repository (repository → Settings → Collaborators). People who sign in with **Google** don't.
 
 There are two ways to sign in.
 
-**A. "Sign in with GitHub" button (easiest every day).** This uses the GitHub OAuth app and Cloudflare worker from your earlier site. Their details are already filled in under 🔐 Editor access. One-time fix: on GitHub open **Settings → Developer settings → OAuth Apps →** your app, and set **Authorization callback URL** to your editor address, `https://engr-shahriar.github.io/admin/`. If your worker only accepts requests from your old site address, add the new one there too.
+**A. "Sign in with GitHub" button (easiest every day).** It uses your GitHub OAuth app and the sign-in helper (section 5). The OAuth app's **Authorization callback URL** must be `https://engr-shahriar.github.io/`, without `admin/` at the end, so that it works for all three sites.
 
 **B. Access token (always works).**
 1. On GitHub: profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
@@ -39,7 +40,7 @@ There are two ways to sign in.
 3. **Permissions → Repository permissions → Contents**: **Read and write**.
 4. Generate, copy it (starts with `github_pat_`), and paste it under "Use an access token instead" on the sign-in screen.
 
-**C. "Sign in with Google".** Add a person under 🔐 Editor access → Allowed people, choose **Google**, and type their Gmail (or Google Workspace) address. They click the Google button and are in. Google people don't need a GitHub account: their Publish goes through your worker, which checks the allowed list again before saving. This needs the one-time worker setup in section 5. A Google sign-in lasts one hour, then they click the button again.
+**C. "Sign in with Google".** Add a person under 🔐 Editor access → Allowed people, choose **Google**, and type the full email address (name@gmail.com). They need no GitHub account. The sign-in helper (section 5) checks this site's list every time they open the editor or publish. A Google sign-in lasts one hour, then they click the button again.
 
 Turn off "Keep me signed in" on shared computers, and use **⎋ Sign out** when you're done.
 
@@ -49,7 +50,7 @@ GitHub Pages only serves public files, so no page there can be truly password-lo
 
 ## 3. Where Publish saves
 
-Under **🔐 Editor access → Where your site is stored**: username `engr-shahriar`, repository `engr-shahriar.github.io`, branch `claude1`. **The branch must be the one chosen in GitHub Settings → Pages.** If you later move the site to `main`, change it here too.
+The editor always saves to this site's own repository. That is fixed in the code, so an editor of one site can never point it at another. You can see it under ⚙️ Connection & backup.
 
 ## 4. Everyday editing
 
@@ -116,20 +117,29 @@ The visitor clicks **Download CV / Résumé**, types their name and email, and t
 
 The short privacy line under the form is editable. Keep it: collecting a name, email and IP address is personal data under privacy laws like GDPR, and telling visitors is the honest and legal way to do it.
 
-## 5. Your helper worker (Google sign-in and download emails)
+## 5. Sign-in helper (one Cloudflare worker for all three sites)
 
-Your Cloudflare worker is a tiny free server. It already handles "Sign in with GitHub". The new version also checks Google sign-ins, saves for Google editors, and emails you on downloads. Do this once:
+The helper is a tiny free server at `ancient-bird-5316.emailofshahriar.workers.dev`. One helper serves all three sites, but it checks each person against the list of the site they are editing, so being allowed on one site opens nothing on the others. Its code is `worker/worker.js` in the **engr-shahriar.github.io** repository. Do this once:
 
-1. **Replace the worker code.** dash.cloudflare.com → Workers & Pages → your worker (`ancient-bird-5316`) → **Edit code** → delete everything → paste the whole of `worker/worker.js` from this site → **Deploy**.
-2. **Add settings.** Worker → **Settings → Variables and Secrets → Add**. Use type *Secret* for the ones marked 🔒:
-   - `GH_CLIENT_ID` and 🔒 `GH_CLIENT_SECRET`: from your GitHub OAuth app (already set if GitHub sign-in works).
-   - `GOOGLE_CLIENT_ID`: the same Google client ID shown under 🔐 Editor access.
-   - 🔒 `GH_WRITE_TOKEN`: a fine-grained GitHub token (section 2B) with **Contents: Read and write** on this repository only. The worker uses it to save for Google editors.
-   - `REPO_OWNER` = `engr-shahriar`, `REPO_NAME` = `engr-shahriar.github.io`, `REPO_BRANCH` = `claude1`.
-   - 🔒 `RESEND_API_KEY`: make a free account at resend.com → API Keys → Create. `NOTIFY_EMAIL` = the address that should get download emails. Optional `MAIL_FROM` once you verify your own domain in Resend (until then emails come from onboarding@resend.dev and can only go to your Resend account's email).
-   - Optional `ALLOWED_ORIGINS`: your site addresses separated by commas, if you use a new domain. The defaults are engr-shahriar.github.io, engr.shahriar.pro and localhost:8000.
-3. **Google sign-in setup.** console.cloud.google.com → APIs & Services → **Credentials** → your OAuth 2.0 Client ID (Web application) → **Authorized JavaScript origins** → add `https://engr-shahriar.github.io` (and `https://engr.shahriar.pro` later) → Save. If you made a new client, paste its ID under 🔐 Editor access → Google client ID, and in the worker's `GOOGLE_CLIENT_ID`.
-4. **Publish once yourself with GitHub** after updating, so the new settings (CV, theme, Google) are saved to the live site before Google editors use it.
+1. **GitHub callback address.** github.com/settings/developers → your OAuth app → **Authorization callback URL** = `https://engr-shahriar.github.io/` → Update. This one setting makes "Sign in with GitHub" work on all three editors.
+2. **GitHub key for the helper.** github.com/settings/personal-access-tokens → **Generate new token** → *Only select repositories* → tick `engr-shahriar.github.io`, `ShahriarMannan` and `shahriars` → Permissions → **Contents: Read and write** → Generate, and copy it.
+3. **Replace the helper's code.** dash.cloudflare.com → Workers & Pages → `ancient-bird-5316` → **Edit code** → delete everything → paste the whole of `worker/worker.js` → **Deploy**.
+4. **Settings.** Same worker → **Settings → Variables and Secrets**:
+   - `GH_CLIENT_ID` and `GH_CLIENT_SECRET` (secret): already there if GitHub sign-in works. Keep them.
+   - `GH_WRITE_TOKEN` (secret): the key from step 2.
+   - `GOOGLE_CLIENT_ID`: `850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com`
+   - For CV download emails: `RESEND_API_KEY` (secret, free from resend.com), `NOTIFY_EMAIL` (main portfolio) and, optionally, `NOTIFY_EMAIL_MANNAN` (Shahriar Mannan's portfolio). Without a verified domain, Resend only delivers to your own Resend account's email. Where no email is set, that site falls back to its contact form service.
+   - `REPO_OWNER`, `REPO_NAME` and `REPO_BRANCH` are no longer used and can be deleted.
+5. **Google.** console.cloud.google.com → APIs & Services → **Credentials** → your OAuth client → **Authorized JavaScript origins** must include `https://engr-shahriar.github.io`.
+
+Then open each editor → **🔐 Editor access** → Allowed people, add who may edit *that* site, and Publish.
+
+### Who should use Google, who should use GitHub
+
+- **Google is the safer choice for other people.** They can only change content, only on the site whose list they are on, and Editors only the ticked sections.
+- **GitHub write access is broader.** Someone you add as a collaborator can change that repository's code, not just its content. All three sites share the address engr-shahriar.github.io, so altered code on one could read sign-ins kept in the same browser for another. Only add people you fully trust. A separate domain for a site removes this overlap completely.
+
+If a repository or its branch is ever renamed, change it in two places: `SITE` near the end of that site's `assets/js/common.js`, and `SITES` at the top of the worker.
 
 ## Backups and undo
 

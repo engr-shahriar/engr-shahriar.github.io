@@ -165,5 +165,15 @@
   const NS = location.pathname.replace(/\/(admin\/)?[^\/]*$/, '').replace(/^\//, '');
   const key = (name) => NS ? name + ':' + NS : name;
 
-  global.PF = { esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
+  // Which site this is. Kept here in the code, not in the editable content, so that nobody who may edit
+  // one site can point its editor at another site or at another sign-in helper.
+  const SITE = {
+    id: 'engr-shahriar.github.io', owner: 'engr-shahriar', repo: 'engr-shahriar.github.io', branch: 'claude1',
+    helper: 'https://ancient-bird-5316.emailofshahriar.workers.dev',
+    cvDownload: '/cv-download',
+    githubClientId: 'Ov23liM205jbYEfpu3il',
+    googleClientId: '850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com'
+  };
+
+  global.PF = { SITE, esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
 })(window);

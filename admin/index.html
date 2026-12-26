@@ -56,17 +56,9 @@
   <dialog id="dlg-settings" class="dlg">
     <form method="dialog" class="dlg-body" id="settings-form">
       <h2>Connection &amp; backup</h2>
-      <p class="hint">Where your site is stored on GitHub. Normally you don't need to change this here: admins set it under 🔐 Editor access. Values typed here only apply on this computer.</p>
-      <div class="grid2">
-        <label>GitHub username<input name="owner" autocomplete="off"></label>
-        <label>Repository name<input name="repo" autocomplete="off"></label>
-      </div>
-      <div class="grid2">
-        <label>Branch<input name="branch" placeholder="main"></label>
-        <span></span>
-      </div>
+      <p class="hint">This editor only ever saves to this site: <b id="site-store"></b></p>
       <div class="row">
-        <button type="button" class="btn primary" id="btn-test">Save &amp; test</button>
+        <button type="button" class="btn primary" id="btn-test">Test connection</button>
         <button type="button" class="btn ghost" id="btn-disconnect">Sign out</button>
       </div>
       <p id="test-result" class="hint"></p>
