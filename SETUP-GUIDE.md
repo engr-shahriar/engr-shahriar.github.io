@@ -76,6 +76,8 @@ Every image box shows its best size. You can upload any photo. If its shape does
 
 New images upload when you press **Publish**.
 
+**Photo frames:** Home page and About each have a **Photo frame** choice under the photo (blob, circle, ring, arch, hexagon and more). “From the theme” follows the theme.
+
 ## Home page: short versions with buttons
 
 The home page shows a short version of every section. Inside each section, the **Show on home page** switch on an item decides whether it appears there, and the **Short summary** is what the home page shows. Each home card has a **More details** link that opens the full entry on its own page. Under **Home page → Sections on the home page** you can reorder sections, hide them, and add, rename or remove the buttons under each one (for example "Experience details" and "Education details").
@@ -139,6 +141,10 @@ Then open each editor → **🔐 Editor access** → Allowed people, add who may
 - **Google is the safer choice for other people.** They can only change content, only on the site whose list they are on, and Editors only the ticked sections.
 - **GitHub write access is broader.** Someone you add as a collaborator can change that repository's code, not just its content. All three sites share the address engr-shahriar.github.io, so altered code on one could read sign-ins kept in the same browser for another. Only add people you fully trust. A separate domain for a site removes this overlap completely.
 
+### Changing the client IDs or the worker address
+
+Open **🔐 Editor access → Sign-in settings**. Change Cloudflare first, then type the new values there and press **Test and save**. Each site has its own. You must be signed in with GitHub, because Google accounts can only view them. They are kept in `data/signin.json`. If a mistake ever stops the sign-in buttons, press **Use the original sign-in settings** on the sign-in page, or sign in with an access token.
+
 If a repository or its branch is ever renamed, change it in two places: `SITE` near the end of that site's `assets/js/common.js`, and `SITES` at the top of the worker.
 
 ## Backups and undo
@@ -152,9 +158,9 @@ If a repository or its branch is ever renamed, change it in two places: `SITE` n
 
 The editor page itself is public but unlinked. It **cannot change anything without your token**, and the token lives only in your browser. Keep the token private. If you think it leaked, delete it on GitHub (Settings → Developer settings → Personal access tokens) and create a new one. You can also rename the `admin` folder to something only you know.
 
-## Your own domain
+## Your own domain, another server and SSL
 
-The `CNAME` file holds `engr.shahriar.pro`, copied from your earlier site, so GitHub Pages keeps using that domain. To change it, edit `CNAME` or use **Settings → Pages → Custom domain**.
+Open **🔒 Domain & SSL** in the editor, type the domain and choose the server. It writes the steps for GitHub Pages, your own Linux server (Nginx or Apache), pfSense with HAProxy, or cPanel, with a free or bought certificate, and can check the result. Never put a certificate's private key in the editor or on GitHub.
 
 ## Trying it on your computer (optional)
 

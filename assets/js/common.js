@@ -166,7 +166,7 @@
   const key = (name) => NS ? name + ':' + NS : name;
 
   // Which site this is. Kept here in the code, not in the editable content, so that nobody who may edit
-  // one site can point its editor at another site or at another sign-in helper.
+  // one site can point its editor at another site.
   const SITE = {
     id: 'engr-shahriar.github.io', owner: 'engr-shahriar', repo: 'engr-shahriar.github.io', branch: 'claude1',
     helper: 'https://ancient-bird-5316.emailofshahriar.workers.dev',
@@ -175,5 +175,39 @@
     googleClientId: '850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com'
   };
 
-  global.PF = { SITE, esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
+  // The three sign-in values can be changed in the editor (🔐 Editor access), which saves them to data/signin.json.
+  // The values above stay as the originals, so a mistake can always be undone from the sign-in page.
+  const SIGNIN_ORIGINAL = { githubClientId: SITE.githubClientId, googleClientId: SITE.googleClientId, helper: SITE.helper };
+  const SIGNIN_RULES = {
+    githubClientId: /^[A-Za-z0-9._-]{10,60}$/,
+    googleClientId: /^[A-Za-z0-9-]{10,120}\.apps\.googleusercontent\.com$/,
+    helper: /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/[\w\-.\/]*)?$/i
+  };
+  async function loadSignIn(base) {
+    try {
+      const r = await fetch(base + 'data/signin.json?v=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const v = await r.json();
+      for (const k of Object.keys(SIGNIN_RULES)) if (typeof v[k] === 'string' && SIGNIN_RULES[k].test(v[k])) SITE[k] = v[k];
+    } catch (e) { /* keep the originals */ }
+  }
+
+  /* ---------- Photo frames ---------- */
+  const FW = (inner) => `<svg viewBox="0 0 60 40" aria-hidden="true">${inner}</svg>`;
+  const FRAMES = {
+    auto:    { label: 'From the theme', svg: FW('<rect x="14" y="4" width="32" height="32" rx="7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>') },
+    blob:    { label: 'Soft blob', svg: FW('<path d="M22 5c9-2 24 5 24 14 0 8-9 17-18 17S13 27 14 17c0-6 3-11 8-12z"/>') },
+    circle:  { label: 'Circle', svg: FW('<circle cx="30" cy="20" r="16"/>') },
+    ring:    { label: 'Circle with colour ring', svg: FW('<circle cx="30" cy="20" r="12"/><circle cx="30" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/>') },
+    rounded: { label: 'Rounded square', svg: FW('<rect x="14" y="4" width="32" height="32" rx="7"/>') },
+    square:  { label: 'Square', svg: FW('<rect x="14" y="4" width="32" height="32"/>') },
+    arch:    { label: 'Arch', svg: FW('<path d="M15 36V19a15 15 0 0 1 30 0v17z"/>') },
+    hexagon: { label: 'Hexagon', svg: FW('<path d="M30 3l15 8.5v17L30 37l-15-8.5v-17z"/>') },
+    leaf:    { label: 'Leaf', svg: FW('<path d="M14 4h20a12 12 0 0 1 12 12v20H26a12 12 0 0 1-12-12z"/>') },
+    offset:  { label: 'Border with colour shadow', svg: FW('<rect x="19" y="8" width="29" height="29" opacity=".4"/><rect x="13" y="3" width="29" height="29"/>') },
+    polaroid:{ label: 'Photo print', svg: FW('<path fill-rule="evenodd" d="M15 3h30v34H15zM18 6v22h24V6z"/><rect x="18" y="6" width="24" height="22" opacity=".4"/>') },
+    none:    { label: 'No frame (for cut-out photos)', svg: FW('<circle cx="30" cy="13" r="7"/><path d="M16 36c0-9 6-14 14-14s14 5 14 14z"/>') }
+  };
+
+  global.PF = { SITE, SIGNIN_ORIGINAL, SIGNIN_RULES, loadSignIn, FRAMES, esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
 })(window);

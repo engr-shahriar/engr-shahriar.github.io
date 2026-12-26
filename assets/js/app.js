@@ -71,6 +71,10 @@
     return `href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}`;
   }
   const btn = (b, cls) => b && b.label ? `<a class="btn ${cls}" ${linkAttrs(safeUrl(b.link) || '#/')}>${esc(b.label)}${cls === 'btn-primary' ? icon('arrow') : ''}</a>` : '';
+  // Photo frame picked in the editor. “From the theme” (or nothing) leaves the theme's own frame.
+  const hasFrame = (f) => !!f && f !== 'auto' && Object.hasOwn(window.PF.FRAMES, f);
+  const framed = (f) => hasFrame(f) ? ' framed' : '';
+  const frameAttr = (f, glow) => hasFrame(f) ? ` data-frame="${f}"${glow === false ? ' data-glow="off"' : ''}` : '';
   const img = (src, alt, cls = '') => src ? `<img class="${cls}" src="${esc(safeUrl(src))}" alt="${esc(alt || '')}" loading="lazy">` : '';
 
   /* ---------- Header & footer ---------- */
@@ -149,7 +153,7 @@
       return wrap(`
           ${brief ? head(opt.title || a.title, opt.subtitle) : ''}
           <div class="about-grid">
-            <div class="about-media reveal">${img(a.image, C.site.name, 'ratio-4x5')}</div>
+            <div class="about-media reveal${framed(a.frame)}"${frameAttr(a.frame)}>${img(a.image, C.site.name, 'ratio-4x5')}</div>
             <div class="about-text reveal">
               <p class="lead">${esc(a.summary || '')}</p>
               ${brief ? '' : `<div class="prose">${md(a.body)}</div>`}
@@ -341,7 +345,7 @@
           <div class="btn-row reveal">${btn(h.primaryButton, 'btn-primary')}${btn(h.secondaryButton, 'btn-ghost')}${cvButton('hero')}</div>
           <div class="socials reveal">${socialLinks()}</div>
         </div>
-        ${h.image ? `<div class="hero-media reveal"><div class="blob"></div>${img(h.image, C.site.name, 'ratio-1x1')}</div>` : ''}
+        ${h.image ? `<div class="hero-media reveal${framed(h.frame)}"${frameAttr(h.frame, h.frameGlow)}><div class="blob"></div>${img(h.image, C.site.name, 'ratio-1x1')}</div>` : ''}
       </div>
       ${stats.length ? `<div class="container"><div class="stats reveal">${stats.map(s => `<div><strong>${esc(s.value)}</strong><span class="muted">${esc(s.label)}</span></div>`).join('')}</div></div>` : ''}
       </section>`;
@@ -544,6 +548,7 @@
   async function notifyDownload(v) {
     if (cvCfg().requireDetails === false && !v.email) v.name = v.name || 'Anonymous visitor';
     const payload = { ...v, site: C.site.name, device: deviceInfo() };
+    await window.PF.loadSignIn('');
     const { helper, cvDownload } = window.PF.SITE;
     if (helper) {
       try {

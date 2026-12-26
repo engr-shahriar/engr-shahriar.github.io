@@ -3,7 +3,7 @@
    published to GitHub (which then updates GitHub Pages) in one click. */
 (function () {
   'use strict';
-  const { SITE, esc, slugify, FONTS, SOCIAL_NETWORKS, DRAFT_KEY, PRESETS, CV_SECTIONS, CV_TEMPLATES, cvConfig, key } = window.PF;
+  const { SITE, SIGNIN_ORIGINAL, loadSignIn, esc, slugify, FONTS, SOCIAL_NETWORKS, DRAFT_KEY, PRESETS, CV_SECTIONS, CV_TEMPLATES, cvConfig, key } = window.PF;
   const $ = (s, el = document) => el.querySelector(s);
   const BUILT_IN_PAGES = [
     { value: 'home', label: 'Home' }, { value: 'about', label: 'About' }, { value: 'skills', label: 'Skills' },
@@ -44,6 +44,8 @@
           { key: 'typedRoles', label: 'Typing roles (one per line)', type: 'lines', wide: true, hint: 'These type out one after another. Leave empty to show your job title instead.' },
           { key: 'subtitle', label: 'Introduction sentence', type: 'textarea', wide: true },
           { key: 'image', label: 'Your photo', ...img('1:1', 800, 800, { hint: 'A square, well-lit headshot works best.' }), wide: true },
+          { key: 'frame', label: 'Photo frame', type: 'tiles', options: 'FRAMES', def: 'auto', wide: true, hint: 'The shape around your photo on the home page. “From the theme” changes with the theme you pick. Not used by the “Full-screen” and “Text only” banner styles.' },
+          { key: 'frameGlow', label: 'Soft colour glow behind the photo', type: 'toggle', defaultOn: true, showIf: (i) => i.frame && i.frame !== 'auto' },
           btnGroup('Main button'), btnGroup('Second button')
         ] },
         { title: 'Numbers row', path: ['home'], fields: [
@@ -75,6 +77,7 @@
         { title: 'Page heading', path: ['about'], fields: titleFields },
         { title: 'About content', path: ['about'], fields: [
           { key: 'image', label: 'Photo', ...img('4:5', 1000, 1250, { hint: 'A portrait (taller than wide) photo.' }), wide: true },
+          { key: 'frame', label: 'Photo frame', type: 'tiles', options: 'FRAMES', def: 'auto', wide: true },
           { key: 'summary', label: 'Short summary (home page)', type: 'textarea', wide: true, hint: 'Shown on the home page and at the top of the About page.' },
           { key: 'body', label: 'Full story (About page)', type: 'markdown' },
           { key: 'facts', label: 'Quick facts', type: 'list', addLabel: 'Add a fact', itemLabel: (i) => `${i.label || ''}: ${i.value || ''}`, newItem: () => ({ label: 'Label', value: 'Value' }), fields: [
@@ -320,9 +323,11 @@
             { key: 'role', label: 'Role', type: 'select', rerender: true, options: [{ value: 'admin', label: 'Admin: everything' }, { value: 'editor', label: 'Editor: only ticked sections' }] },
             { key: 'sections', label: 'Sections this editor may change', type: 'checks', wide: true, showIf: (i) => i.role !== 'admin', options: () => SECTIONS.filter(x => x.panels && !x.adminOnly).map(x => ({ value: x.id, label: x.label })) }
           ] }
-        ] }
+        ] },
+        window.PFExtras.SIGNIN_PANEL
       ]
     },
+    { ...window.PFExtras.SSL_SECTION, group: 'Site' },
     {
       id: 'site', group: 'Site', icon: '🎨', label: 'Look & identity',
       desc: 'Your name, logo, colours and fonts. These apply to every page.',
@@ -403,7 +408,7 @@
   }
   const TOKEN_KEY = key('portfolio-admin-token'), GTOKEN_KEY = key('portfolio-admin-google');
   let ME = null; // the signed-in person: { login, role, sections }
-  const helperApi = SITE.helper + '/sites/' + SITE.id;
+  const helperApi = () => SITE.helper + '/sites/' + SITE.id;
   const getToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || '';
   const gh = () => ({ owner: SITE.owner, repo: SITE.repo, branch: SITE.branch, token: getToken() });
   const connected = () => !!(ME && (ME.provider === 'google' || getToken()));
@@ -495,8 +500,8 @@
         return `<div class="field${wide}">${label}<div class="color-row"><input type="color" data-path="${P}" value="${esc(v || '#6366f1')}"><input type="text" data-path="${P}" value="${esc(v || '')}" maxlength="7"></div>${hint}</div>`;
       case 'select': {
         const opts = (typeof f.options === 'function' ? f.options() : f.options).map(opt);
-        const has = opts.some(o => o.value === v);
-        return `<div class="field${wide}">${label}<select data-path="${P}"${f.rerender ? ' data-rerender="1"' : ''}>${!has ? `<option value="${esc(v || '')}" selected>${esc(v || '— choose —')}</option>` : ''}${opts.map(o => `<option value="${esc(o.value)}"${o.value === v ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>${hint}</div>`;
+        const cur = v == null && f.def ? f.def : v, has = opts.some(o => o.value === cur);
+        return `<div class="field${wide}">${label}<select data-path="${P}"${f.rerender ? ' data-rerender="1"' : ''}>${!has ? `<option value="${esc(v || '')}" selected>${esc(v || '— choose —')}</option>` : ''}${opts.map(o => `<option value="${esc(o.value)}"${o.value === cur ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>${hint}</div>`;
       }
       case 'toggle':
         return `<div class="field${wide}"><label class="switch"><input type="checkbox" data-kind="bool" data-path="${P}"${v === true || (v == null && f.defaultOn) ? ' checked' : ''}${f.rerender ? ' data-rerender="1"' : ''}> ${esc(f.label)}</label>${hint}</div>`;
@@ -536,6 +541,7 @@
       case 'group':
         return `<div class="field wide"><fieldset class="group"><legend>${esc(f.label)}</legend><div class="fields-grid">${f.fields.map(sf => field(sf, path)).join('')}</div></fieldset></div>`;
       case 'list': return listField(f, path, v || [], label);
+      case 'html': return f.render();
       case 'action':
         return `<div class="field"><button type="button" class="btn small" data-action="${pattr(base)}" data-act="${esc(f.key)}">${esc(f.label)}</button></div>`;
       default: return '';
@@ -702,7 +708,7 @@
       ['primary', 'accent', 'mode', 'font', 'headingFont', 'rounded'].forEach(k => setAt(D, base.concat(k), p[k]));
       changed(true); toast('Theme applied. Click 👁 Preview to see it.', 'ok'); return;
     }
-    if (d.tile) { setAt(D, JSON.parse(d.target), d.tile); changed(true); toast('Layout changed. Click 👁 Preview to see it.', 'ok'); return; }
+    if (d.tile) { setAt(D, JSON.parse(d.target), d.tile); changed(true); toast('Changed. Click 👁 Preview to see it.', 'ok'); return; }
     if (d.emoji) { setAt(D, JSON.parse(d.target), d.emoji); changed(true); return; }
     if (d.action) {
       const base = JSON.parse(d.action), a = findAction(base, d.act);
@@ -877,7 +883,7 @@
         files.push({ path: name, base64: u.b64 }); setAt(out, u.path, name);
       });
       btn.textContent = '⏳ Saving…';
-      const r = await fetch(helperApi + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ME.idToken },
+      const r = await fetch(helperApi() + '/publish', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + ME.idToken },
         body: JSON.stringify({ content: JSON.stringify(out, null, 2) + '\n', files, message: 'Update site content from editor (' + ME.login + ')' }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || ('helper answered ' + r.status));
@@ -1002,7 +1008,7 @@
   // Reads this site's content through the sign-in helper, which first checks the person against this site's own list.
   async function googleContent(idToken) {
     let r;
-    try { r = await fetch(helperApi + '/content', { headers: { Authorization: 'Bearer ' + idToken }, cache: 'no-store' }); }
+    try { r = await fetch(helperApi() + '/content', { headers: { Authorization: 'Bearer ' + idToken }, cache: 'no-store' }); }
     catch (e) { throw new Error('Could not reach the sign-in helper.'); }
     const j = await r.json().catch(() => ({}));
     if (r.status === 404) throw new Error('Google sign-in is not ready yet: the sign-in helper needs its update (SETUP-GUIDE, “Sign-in helper”).');
@@ -1054,10 +1060,16 @@
     location.href = 'https://github.com/login/oauth/authorize?' + new URLSearchParams({ client_id: SITE.githubClientId, scope: 'public_repo', state: st, redirect_uri: location.origin + location.pathname });
   };
   $('#btn-signout').onclick = signOut;
+  // Way back in when the saved sign-in settings are wrong: use the originals from the code for this visit.
+  const ORIGINAL_KEY = 'pf-original-signin:' + SITE.id;
+  $('#btn-original').onclick = () => { sessionStorage.setItem(ORIGINAL_KEY, '1'); location.replace(location.pathname); };
+  window.PFExtras.init({ D: () => D, ME: () => ME, api, toast });
 
   (async function init() {
     try { await loadContent(); }
     catch (e) { say('Could not load your site content. Make sure data/content.json exists.', 'err-t'); $('#login').hidden = false; return; }
+    if (sessionStorage.getItem(ORIGINAL_KEY)) $('#original').hidden = true;
+    else { await loadSignIn('../'); $('#original').hidden = Object.keys(SIGNIN_ORIGINAL).every(k => SITE[k] === SIGNIN_ORIGINAL[k]); }
     $('#login').hidden = false;
     setupGoogle();
     const gt = sessionStorage.getItem(GTOKEN_KEY);

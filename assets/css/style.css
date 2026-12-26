@@ -511,3 +511,18 @@ html[data-layout="fullpage"].on-home { scroll-snap-type: y proximity; }
 .cv-field input:focus, .cv-field select:focus { outline: none; border-color: var(--primary); }
 .cv-notice { font-size: .8rem; color: var(--muted); line-height: 1.5; }
 .cv-form .btn { justify-self: start; }
+
+/* ===== Photo frames chosen in the editor (they win over the theme's own frame) ===== */
+.framed[data-frame][data-frame] img { border: 0; padding: 0; background: none; filter: none; transform: none; box-shadow: var(--shadow); border-radius: 0; }
+.hero-media.framed[data-frame][data-frame] .blob { display: block; border-radius: 50%; filter: blur(40px); opacity: .35; }
+.framed[data-glow="off"][data-frame][data-frame] .blob { display: none; }
+.framed[data-frame="blob"][data-frame] img { border-radius: 32% 68% 58% 42% / 40% 42% 58% 60%; }
+.framed[data-frame="circle"][data-frame] img { border-radius: 50%; aspect-ratio: 1; }
+.framed[data-frame="ring"][data-frame] img { border-radius: 50%; aspect-ratio: 1; border: 6px solid transparent; background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(135deg, var(--primary), var(--accent)) border-box; padding: 8px; }
+.framed[data-frame="rounded"][data-frame] img { border-radius: 28px; }
+.framed[data-frame="arch"][data-frame] img { border-radius: 999px 999px 18px 18px; }
+.framed[data-frame="hexagon"][data-frame] img { aspect-ratio: 1 / 1.1; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); box-shadow: none; }
+.framed[data-frame="leaf"][data-frame] img { border-radius: 0 38% 0 38%; }
+.framed[data-frame="offset"][data-frame] img { border: 3px solid var(--text); box-shadow: 12px 12px 0 var(--accent); }
+.framed[data-frame="polaroid"][data-frame] img { border: 12px solid #fff; border-bottom-width: 48px; transform: rotate(-2deg); }
+.framed[data-frame="none"][data-frame] img { box-shadow: none; }
