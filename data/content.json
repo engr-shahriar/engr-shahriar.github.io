@@ -9,12 +9,13 @@
     "footerText": "IP Telephony & Linux Expert",
     "resumeUrl": "assets/uploads/site-resumeurl-my3tykbp0.pdf",
     "theme": {
-      "primary": "#6366f1",
-      "accent": "#22d3ee",
+      "primary": "#22c55e",
+      "accent": "#a3e635",
       "mode": "dark",
-      "font": "Inter",
-      "headingFont": "Space Grotesk",
-      "rounded": "large"
+      "font": "IBM Plex Sans",
+      "headingFont": "JetBrains Mono",
+      "rounded": "none",
+      "preset": "terminal"
     },
     "social": [
       {
@@ -38,6 +39,12 @@
         "login": "engr-shahriar",
         "role": "admin",
         "sections": []
+      },
+      {
+        "provider": "google",
+        "login": "emailofshahriar",
+        "role": "admin",
+        "sections": []
       }
     ],
     "oauthClientId": "Ov23liM205jbYEfpu3il",
@@ -46,7 +53,8 @@
       "owner": "engr-shahriar",
       "repo": "engr-shahriar.github.io",
       "branch": "claude1"
-    }
+    },
+    "googleClientId": "850027169929-vt07olcirvr6krls1h81a1auhg3m2o8a.apps.googleusercontent.com"
   },
   "nav": [
     {
@@ -723,5 +731,136 @@
     "formEndpoint": "https://formsubmit.co/ajax/emailofshahriar@gmail.com",
     "showForm": true
   },
-  "pages": []
+  "pages": [],
+  "cv": {
+    "enabled": true,
+    "buttonLabel": "Download CV / Résumé",
+    "showInHero": false,
+    "showInAbout": true,
+    "source": "generated",
+    "visitorChoice": false,
+    "requireDetails": true,
+    "notice": "To send you this file, your name and email, plus basic technical details (IP address, device and approximate location), are shared with me so I know who downloaded it. Nothing is sold or shared with anyone else.",
+    "headline": "",
+    "photo": true,
+    "resume": {
+      "enabled": true,
+      "label": "Résumé (1–2 pages, concise)",
+      "template": "modern",
+      "sections": [
+        {
+          "key": "summary",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "brief"
+        },
+        {
+          "key": "skills",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "brief"
+        },
+        {
+          "key": "experience",
+          "visible": true,
+          "title": "",
+          "limit": 4,
+          "detail": "brief"
+        },
+        {
+          "key": "projects",
+          "visible": true,
+          "title": "",
+          "limit": 3,
+          "detail": "brief"
+        },
+        {
+          "key": "education",
+          "visible": true,
+          "title": "",
+          "limit": 3,
+          "detail": "brief"
+        },
+        {
+          "key": "details",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "brief"
+        }
+      ]
+    },
+    "cv": {
+      "enabled": true,
+      "label": "Full CV (complete history)",
+      "template": "executive",
+      "sections": [
+        {
+          "key": "summary",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "stats",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "experience",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "skills",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "projects",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "education",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "services",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "strengths",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        },
+        {
+          "key": "details",
+          "visible": true,
+          "title": "",
+          "limit": 0,
+          "detail": "full"
+        }
+      ]
+    }
+  }
 }
