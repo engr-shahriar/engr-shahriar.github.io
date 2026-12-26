@@ -9,13 +9,13 @@
     "footerText": "IP Telephony & Linux Expert",
     "resumeUrl": "assets/uploads/site-resumeurl-my3tykbp0.pdf",
     "theme": {
-      "primary": "#6366f1",
-      "accent": "#22d3ee",
+      "primary": "#22c55e",
+      "accent": "#a3e635",
       "mode": "dark",
-      "font": "Outfit",
-      "headingFont": "Poppins",
-      "rounded": "large",
-      "preset": "aurora"
+      "font": "IBM Plex Sans",
+      "headingFont": "JetBrains Mono",
+      "rounded": "none",
+      "preset": "terminal"
     },
     "social": [
       {
@@ -37,6 +37,12 @@
     "users": [
       {
         "login": "engr-shahriar",
+        "role": "admin",
+        "sections": []
+      },
+      {
+        "provider": "google",
+        "login": "emailofshahriar",
         "role": "admin",
         "sections": []
       }
