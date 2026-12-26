@@ -4,7 +4,7 @@
     "role": "Senior Manager, IP Telephony | Linux & ITSP Expert",
     "logoText": "Shahriar",
     "logo": "assets/uploads/site-logo-my3syj930.webp",
-    "favicon": "",
+    "favicon": "assets/uploads/site-favicon-my3szt1t0.webp",
     "metaDescription": "Hasan Shahriar Kabir - Senior Manager, IP Telephony. 16+ years and 150+ projects in Linux administration, ITSP, Asterisk, SIP/VoIP and call-center platforms.",
     "footerText": "IP Telephony & Linux Expert",
     "resumeUrl": "assets/uploads/site-resumeurl-my3tykbp0.pdf",
@@ -44,7 +44,7 @@
       },
       {
         "provider": "google",
-        "login": "emailofshahriar",
+        "login": "emailofshahriar@gmail.com",
         "role": "admin",
         "sections": []
       }
