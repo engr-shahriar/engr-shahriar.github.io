@@ -30,6 +30,15 @@
     { key: 'subtitle', label: 'Short line under the title', type: 'text' }
   ];
 
+  // The same “Videos” list is offered on every page, on every project and on every extra page.
+  const { newVideo, VIDEO_FIELDS, videoLabel } = window.PFExtras;
+  const videoShown = { key: 'visible', label: 'Show this video', type: 'toggle', rerender: true, defaultOn: true };
+  const videoHidden = (v) => v.visible === false;
+  const videoList = (label, place) => ({ key: 'videos', label, type: 'list', wide: true, addLabel: 'Add a YouTube video', itemLabel: videoLabel, isHidden: videoHidden, newItem: () => (place ? { ...newVideo(), place: 'bottom' } : newVideo()),
+    fields: VIDEO_FIELDS.concat(place ? [{ key: 'place', label: 'Where on the page', type: 'select', def: 'bottom', options: [{ value: 'top', label: 'Above the content' }, { value: 'bottom', label: 'Below the content' }] }] : [], [videoShown]) });
+  const videoPanel = (id, name) => ({ title: '🎬 Videos', path: [id], help: `YouTube videos shown on the full ${name} page. For a video on the home page, use Home page → Sections on the home page → Add a video.`, fields: [videoList('', true)] });
+  const isVideo = (i) => i.key === 'video', notVideo = (i) => i.key !== 'video';
+
   const SECTIONS = [
     { id: 'start', group: 'Getting started', icon: '👋', label: 'Start here', custom: renderStart },
     {
@@ -54,15 +63,16 @@
             { key: 'label', label: 'Label', type: 'text' }
           ] }
         ] },
-        { title: 'Sections on the home page', path: ['home'], help: 'Reorder with ↑ ↓. Switch off a section to hide it. Each section can have its own buttons, such as “More details” that opens the full page.', fields: [
-          { key: 'sections', label: '', type: 'list', addLabel: 'Add a section',
-            itemLabel: (i) => i.title || sectionName(i.key), isHidden: (i) => i.visible === false,
-            newItem: () => ({ key: 'about', title: '', subtitle: '', visible: true, limit: 0, buttons: [] }), fields: [
+        { title: 'Sections on the home page', path: ['home'], help: 'Reorder with ↑ ↓. Switch off a section to hide it. Press “Add a video” to place a YouTube video anywhere between them. Each section can have its own buttons, such as “More details” that opens the full page.', fields: [
+          { key: 'sections', label: '', type: 'list', kinds: [{ value: 'section', label: 'Add a section' }, { value: 'video', label: 'Add a video' }],
+            itemLabel: (i) => (isVideo(i) ? '🎬 Video' + (i.title ? ': ' + i.title : '') : i.title || sectionName(i.key)), isHidden: (i) => i.visible === false,
+            newItem: (kind) => kind === 'video' ? { key: 'video', title: '', subtitle: '', visible: true, limit: 0, buttons: [], videos: [newVideo()] } : ({ key: 'about', title: '', subtitle: '', visible: true, limit: 0, buttons: [] }), fields: [
               { key: 'key', label: 'Which section', type: 'select', options: homeSectionOptions, rerender: true },
               { key: 'visible', label: 'Show this section', type: 'toggle', rerender: true, defaultOn: true },
               { key: 'title', label: 'Heading on the home page', type: 'text' },
               { key: 'subtitle', label: 'Line under the heading', type: 'text' },
-              { key: 'limit', label: 'Max items to show (0 = all switched on)', type: 'number', min: 0, max: 50 },
+              { ...videoList('Videos in this section'), showIf: isVideo },
+              { key: 'limit', label: 'Max items to show (0 = all switched on)', type: 'number', min: 0, max: 50, showIf: notVideo },
               { key: 'buttons', label: 'Buttons under this section', type: 'list', wide: true, addLabel: 'Add a button', itemLabel: (b) => `${b.label || 'Button'} → ${b.link || ''}`, newItem: () => ({ label: 'More details', link: '#/' }), fields: [
                 { key: 'label', label: 'Button text', type: 'text' },
                 { key: 'link', label: 'Opens', type: 'linkpick' }
@@ -83,7 +93,8 @@
           { key: 'facts', label: 'Quick facts', type: 'list', addLabel: 'Add a fact', itemLabel: (i) => `${i.label || ''}: ${i.value || ''}`, newItem: () => ({ label: 'Label', value: 'Value' }), fields: [
             { key: 'label', label: 'Label', type: 'text' }, { key: 'value', label: 'Value', type: 'text' }
           ] }
-        ] }
+        ] },
+        videoPanel('about', 'About')
       ]
     },
     {
@@ -104,7 +115,8 @@
         ] },
         { title: 'Tools', path: ['skills'], fields: [
           { key: 'tools', label: 'Tools you use', type: 'tags', hint: 'Separate with commas. Shown only on the Skills page.' }
-        ] }
+        ] },
+        videoPanel('skills', 'Skills')
       ]
     },
     {
@@ -123,7 +135,8 @@
             { key: 'logo', label: 'Company logo (optional)', ...img('1:1', 200, 200, { contain: true }), wide: true },
             { key: 'tags', label: 'Technologies', type: 'tags', wide: true }
           ] }
-        ] }
+        ] },
+        videoPanel('experience', 'Experience')
       ]
     },
     {
@@ -139,7 +152,8 @@
             { key: 'description', label: 'Details (detail page)', type: 'markdown', wide: true },
             { key: 'logo', label: 'Logo (optional)', ...img('1:1', 200, 200, { contain: true }), wide: true }
           ] }
-        ] }
+        ] },
+        videoPanel('education', 'Education')
       ]
     },
     {
@@ -154,7 +168,8 @@
             { key: 'description', label: 'Full details (Services page)', type: 'markdown', wide: true, hint: 'A list (- item) shows as ticks.' },
             { key: 'price', label: 'Price (optional)', type: 'text', hint: 'e.g. “From $500”. Leave empty to hide.' }
           ] }
-        ] }
+        ] },
+        videoPanel('services', 'Services')
       ]
     },
     {
@@ -173,9 +188,11 @@
             { key: 'liveUrl', label: 'Live site link', type: 'url' }, { key: 'codeUrl', label: 'Source code link', type: 'url' },
             { key: 'gallery', label: 'Extra images (optional)', type: 'list', wide: true, addLabel: 'Add an image', itemLabel: (i, n) => `Image ${n + 1}`, newItem: () => ({ src: '' }), fields: [
               { key: 'src', label: 'Image', ...img('3:2', 1200, 800) }
-            ] }
+            ] },
+            videoList('🎬 Videos on this project’s page (optional)', true)
           ] }
-        ] }
+        ] },
+        videoPanel('portfolio', 'Portfolio')
       ]
     },
     {
@@ -204,7 +221,8 @@
             homeToggle,
             { key: 'photo', label: 'Photo (optional)', ...img('1:1', 200, 200), wide: true }
           ] }
-        ] }
+        ] },
+        videoPanel('testimonials', 'Strengths')
       ]
     },
     {
@@ -222,7 +240,8 @@
         { title: 'Contact form', path: ['contact'], fields: [
           { key: 'showForm', label: 'Show the contact form', type: 'toggle' },
           { key: 'formEndpoint', label: 'Form service address', type: 'url', wide: true, hint: 'GitHub Pages cannot send email itself. <b>https://formsubmit.co/ajax/your@email.com</b> works free (confirm the first email it sends you), or use formspree.io. If empty, the form opens the visitor\u2019s email app.' }
-        ] }
+        ] },
+        videoPanel('contact', 'Contact')
       ]
     },
     {
@@ -285,6 +304,7 @@
             { key: 'subtitle', label: 'Short line under the title', type: 'text', wide: true },
             { key: 'image', label: 'Wide banner image (optional)', ...img('21:9', 2100, 900), wide: true },
             { key: 'body', label: 'Page content', type: 'markdown', wide: true },
+            videoList('🎬 Videos on this page (optional)', true),
             { key: 'summary', label: 'Short teaser (optional)', type: 'textarea', wide: true, hint: 'Used if you show this page as a section on the home page.' },
             { key: '_menu', type: 'action', label: '➕ Add to menu', run: addPageToMenu },
             { key: '_home', type: 'action', label: '🏠 Show on home page', run: addPageToHome }
@@ -369,7 +389,7 @@
     const f = BUILT_IN_PAGES.find(p => p.value === k); return f ? f.label : k;
   }
   function homeSectionOptions() {
-    return BUILT_IN_PAGES.filter(p => p.value !== 'home').map(p => ({ value: p.value, label: p.label }))
+    return [{ value: 'video', label: '🎬 Video' }].concat(BUILT_IN_PAGES.filter(p => p.value !== 'home').map(p => ({ value: p.value, label: p.label })))
       .concat((D.pages || []).map(p => ({ value: 'page:' + p.slug, label: 'Extra page: ' + p.title })));
   }
   function linkOptions() {
@@ -481,6 +501,7 @@
     switch (f.type) {
       case 'text': case 'url': case 'email':
         return `<div class="field${wide}">${label}<input type="${f.type === 'url' ? 'url' : f.type === 'email' ? 'email' : 'text'}" data-path="${P}" value="${esc(v || '')}"${f.format ? ' data-format="slug"' : ''}>${hint}</div>`;
+      case 'youtube': return window.PFExtras.youtubeField(P, v, label, hint);
       case 'textarea':
         return `<div class="field${wide}">${label}<textarea data-path="${P}" rows="3">${esc(v || '')}</textarea>${hint}</div>`;
       case 'markdown':
@@ -593,7 +614,8 @@
       </div>`;
     }).join('');
     return `<div class="field wide">${label}<div class="list">${items || '<p class="hint">Nothing here yet.</p>'}</div>
-      <button type="button" class="add-btn" data-add="${pattr(path)}" data-schema="${esc(schemaId(f))}">＋ ${esc(f.addLabel || 'Add')}</button></div>`;
+      ${f.kinds ? `<div class="add-row">${f.kinds.map(k => `<button type="button" class="add-btn" data-add="${pattr(path)}" data-kindof="${k.value}" data-schema="${esc(schemaId(f))}">＋ ${esc(k.label)}</button>`).join('')}</div>`
+        : `<button type="button" class="add-btn" data-add="${pattr(path)}" data-schema="${esc(schemaId(f))}">＋ ${esc(f.addLabel || 'Add')}</button>`}</div>`;
   }
 
   const titleHTML = (f, it, ttl) => (ttl ? esc(ttl) : 'Untitled') + (f.isHidden && f.isHidden(it) ? ' <span class="hidden-badge">hidden</span>' : '');
@@ -645,7 +667,7 @@
     if (item) {
       const t = item.querySelector(':scope > .item-head .ttl');
       const listEl = item.parentElement.closest('.field');
-      const btn = listEl && listEl.querySelector(':scope > .add-btn');
+      const btn = listEl && listEl.querySelector(':scope > .add-btn, :scope > .add-row > .add-btn');
       const f = btn && schemaReg.get(btn.dataset.schema);
       if (t && f && f.itemLabel) {
         const ip = JSON.parse(btn.dataset.add); const idx = Array.from(item.parentElement.children).indexOf(item);
@@ -682,8 +704,9 @@
     if (d.add) {
       const path = JSON.parse(d.add), f = schemaReg.get(d.schema);
       let arr = getAt(D, path); if (!Array.isArray(arr)) { arr = []; setAt(D, path, arr); }
-      arr.push(f.newItem ? f.newItem() : {});
+      arr.push(f.newItem ? f.newItem(d.kindof) : {});
       open.add(pkey(path.concat(arr.length - 1)));
+      if (d.kindof === 'video') open.add(pkey(path.concat(arr.length - 1, 'videos', 0)));
       changed(true); return;
     }
     if (d.list) {

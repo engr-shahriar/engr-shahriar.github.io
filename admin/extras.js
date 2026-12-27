@@ -150,7 +150,32 @@
     try { if (x === 'ssl') await checkSsl(); else await signInAction(x === 'signin-save'); } finally { b.disabled = false; }
   });
 
-  window.PFExtras = {
+  /* ================= YouTube videos ================= */
+  const videoStatus = (v) => {
+    if (!String(v || '').trim()) return '';
+    const yt = PF.youtube(v);
+    if (!yt) return '<p class="yt-bad">⚠ This is not a link to a YouTube video, so visitors will not see it. Open the video on YouTube, press Share, and copy the link.</p>';
+    return `<div class="yt-ok"><img src="https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg" alt=""><span>✓ YouTube link recognised${yt.start ? `, starts at ${yt.start} seconds` : ''}. If the picture here is blank or grey, check that the video is not private or deleted.</span></div>`;
+  };
+  const youtubeField = (P, v, label, hint) => `<div class="field wide">${label}<input type="text" data-yt data-path="${P}" value="${PF.esc(v || '')}" placeholder="https://youtu.be/…">${hint}<div class="yt-status">${videoStatus(v)}</div></div>`;
+  document.addEventListener('input', e => {
+    if (e.target.dataset.yt === undefined) return;
+    const box = e.target.closest('.field').querySelector('.yt-status'), html = videoStatus(e.target.value);
+    if (box.dataset.now !== html) { box.dataset.now = html; box.innerHTML = html; }
+  });
+  const newVideo = () => ({ url: '', title: '', size: 'medium', shape: 'wide', align: 'center', autoplay: false, visible: true });
+  const VIDEO_FIELDS = [
+    { key: 'url', label: 'YouTube link', type: 'youtube', hint: 'Public and <b>unlisted</b> videos work. Private videos do not play for visitors.' },
+    { key: 'size', label: 'Size on the page', type: 'select', rerender: true, def: 'medium', options: [{ value: 'small', label: 'Small (360 px wide)' }, { value: 'medium', label: 'Medium (560 px wide)' }, { value: 'large', label: 'Large (800 px wide)' }, { value: 'full', label: 'Full width of the page' }, { value: 'custom', label: 'My own width…' }], hint: 'Shrinks to fit on phones. Visitors can always open it full screen.' },
+    { key: 'width', label: 'Width in pixels', type: 'number', min: 200, max: 1920, showIf: (i) => i.size === 'custom', hint: 'From 200 to 1920. The height follows the shape.' },
+    { key: 'shape', label: 'Shape', type: 'select', def: 'wide', options: [{ value: 'wide', label: 'Wide 16:9 (normal video)' }, { value: 'tall', label: 'Tall 9:16 (Shorts)' }, { value: 'classic', label: 'Classic 4:3' }, { value: 'square', label: 'Square 1:1' }] },
+    { key: 'align', label: 'Position', type: 'select', def: 'center', options: [{ value: 'left', label: 'Left' }, { value: 'center', label: 'Centre' }, { value: 'right', label: 'Right' }] },
+    { key: 'title', label: 'Caption under the video (optional)', type: 'text' },
+    { key: 'autoplay', label: 'Autoplay', type: 'toggle', hint: 'On: the video starts by itself when the visitor reaches it. Browsers only allow this <b>without sound</b>, so visitors turn the sound on in the player. Off: visitors press play and hear the sound.' }
+  ];
+  const videoLabel = (v) => v.title || v.url || 'New video';
+
+  window.PFExtras = { newVideo, VIDEO_FIELDS, videoLabel, youtubeField,
     init: (a) => { app = a; }, SSL_SECTION,
     SIGNIN_PANEL: { title: 'Sign-in settings', path: ['access'], fields: [{ type: 'html', render: () => signInPanel() }] }
   };

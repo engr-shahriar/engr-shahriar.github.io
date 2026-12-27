@@ -330,6 +330,10 @@
       ${image ? `<div class="page-hero-img reveal">${img(image, title, 'ratio-21x9')}</div>` : ''}
     </div></section>`;
 
+  // Videos added to a page in the editor, above or below its content.
+  const videosAt = (list, place) => list && list.length ? window.PF.videosHTML(list.filter(v => (v.place === 'top') === (place === 'top'))) : '';
+  const videoSection = (list, place) => { const v = videosAt(list, place); return v ? `<section class="section pt0"><div class="container reveal">${v}</div></section>` : ''; };
+
   function homePage() {
     const h = (C.home && C.home.hero) || {};
     const stats = (C.home && C.home.stats) || [];
@@ -349,8 +353,13 @@
       </div>
       ${stats.length ? `<div class="container"><div class="stats reveal">${stats.map(s => `<div><strong>${esc(s.value)}</strong><span class="muted">${esc(s.label)}</span></div>`).join('')}</div></div>` : ''}
       </section>`;
-    for (const sec of (C.home.sections || [])) {
+    for (const [n, sec] of (C.home.sections || []).entries()) {
       if (sec.visible === false) continue;
+      if (sec.key === 'video') {
+        const v = (sec.videos || []).length ? window.PF.videosHTML(sec.videos) : '';
+        if (v) html += `<div class="home-sec" id="sec-video-${n}" data-sec="video">${wrap(`${sec.title || sec.subtitle ? head(sec.title, sec.subtitle) : ''}<div class="reveal">${v}</div>${(sec.buttons || []).length ? secButtons(sec, 'home') : ''}`)}</div>`;
+        continue;
+      }
       if (blocks[sec.key]) html += `<div class="home-sec" id="sec-${esc(sec.key)}" data-sec="${esc(sec.key)}">${blocks[sec.key](true, sec)}</div>`;
       else if (sec.key && sec.key.startsWith('page:')) {
         const p = (C.pages || []).find(pg => pg.slug === sec.key.slice(5));
@@ -362,7 +371,7 @@
 
   function fullPage(key) {
     const d = C[key] || {};
-    return pageHero(d.title || key, d.subtitle) + blocks[key](false, {});
+    return pageHero(d.title || key, d.subtitle) + videoSection(d.videos, 'top') + blocks[key](false, {}) + videoSection(d.videos);
   }
 
   function workPage(idx) {
@@ -380,17 +389,19 @@
         </div>
       </div></section>
       <section class="section pt0"><div class="container narrow">
+        ${videosAt(w.videos, 'top')}
         ${w.image ? `<div class="work-hero reveal">${img(w.image, w.title, 'ratio-3x2')}</div>` : ''}
         ${(w.gallery || []).length ? `<div class="gallery">${w.gallery.map(g => img(g && g.src !== undefined ? g.src : g, w.title, 'ratio-3x2 reveal')).join('')}</div>` : ''}
         <div class="prose reveal">${md(w.description)}</div>
         ${(w.tags || []).length ? `<div class="chips reveal">${w.tags.map(t => `<span class="chip">${esc(t)}</span>`).join('')}</div>` : ''}
+        ${videosAt(w.videos)}
       </div></section>`;
   }
 
   function customPage(slug) {
     const p = (C.pages || []).find(pg => pg.slug === slug);
     if (!p) return notFound();
-    return pageHero(p.title, p.subtitle, p.image) + `<section class="section pt0"><div class="container narrow"><div class="prose reveal">${md(p.body)}</div></div></section>`;
+    return pageHero(p.title, p.subtitle, p.image) + `<section class="section pt0"><div class="container narrow">${videosAt(p.videos, 'top')}<div class="prose reveal">${md(p.body)}</div>${videosAt(p.videos)}</div></section>`;
   }
 
   const notFound = () => `<section class="page-hero"><div class="container"><h1>Page not found</h1><p class="muted">That page doesn't exist.</p><a class="btn btn-primary" href="#/">Go home</a></div></section>`;
@@ -421,6 +432,7 @@
     const cur = '#/' + (parts[0] && parts[0] !== 'home' ? (parts[0] === 'work' ? 'portfolio' : parts.slice(0, parts[0] === 'p' ? 2 : 1).join('/')) : '');
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.route === cur));
     bindPage();
+    if (main.querySelector('.video')) window.PF.startVideos(main);
     reveal();
     typed();
     if (isHome) { spy(); if (parts[1]) setTimeout(() => scrollToSection(parts[1]), 60); return; }
@@ -448,7 +460,7 @@
     // Full-page layout: little dots on the right to jump between screens.
     let dots = document.getElementById('fp-dots'); if (dots) dots.remove(); dots = null;
     if (document.documentElement.dataset.layout === 'fullpage' && secs.length > 1) {
-      const name = (k) => { if (k === 'home') return 'Top'; const n = (C.nav || []).find(x => x.target === k); return n ? n.label : k.replace(/^page:/, ''); };
+      const name = (k) => { if (k === 'home') return 'Top'; if (k.startsWith('video-')) return C.home.sections[+k.slice(6)].title || 'Video'; const n = (C.nav || []).find(x => x.target === k); return n ? n.label : k.replace(/^page:/, ''); };
       dots = document.createElement('nav'); dots.id = 'fp-dots'; dots.setAttribute('aria-label', 'Sections');
       dots.innerHTML = secs.map(el => { const k = el.id.slice(4); return `<button type="button" data-k="${esc(k)}" title="${esc(name(k))}" aria-label="${esc(name(k))}"></button>`; }).join('');
       dots.onclick = e => { const b = e.target.closest('button'); if (b) scrollToSection(b.dataset.k === 'home' ? '' : b.dataset.k); };

@@ -209,5 +209,52 @@
     none:    { label: 'No frame (for cut-out photos)', svg: FW('<circle cx="30" cy="13" r="7"/><path d="M16 36c0-9 6-14 14-14s14 5 14 14z"/>') }
   };
 
-  global.PF = { SITE, SIGNIN_ORIGINAL, SIGNIN_RULES, loadSignIn, FRAMES, esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
+  /* ---------- YouTube videos ---------- */
+  // Reads the video out of any YouTube link (watch, youtu.be, shorts, live, embed) or pasted embed code.
+  function youtube(link) {
+    let u = String(link || '').trim();
+    const code = u.match(/<iframe[^>]*\ssrc=["']([^"']+)/i);
+    if (code) u = code[1].replace(/&amp;/g, '&');
+    if (!/^https?:/i.test(u)) u = 'https://' + u.replace(/^\/\//, '');
+    let url; try { url = new URL(u); } catch (e) { return null; }
+    const host = url.hostname.replace(/^(www|m|music)\./, ''), parts = url.pathname.split('/').filter(Boolean);
+    let id = '';
+    if (host === 'youtu.be') id = parts[0];
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') id = ['embed', 'shorts', 'live', 'v'].includes(parts[0]) ? parts[1] : url.searchParams.get('v');
+    if (!/^[\w-]{11}$/.test(id || '')) return null;
+    const t = (url.searchParams.get('t') || url.searchParams.get('start') || '').match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+    return { id, start: t ? (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0) : 0 };
+  }
+  const VIDEO_SIZES = { small: 360, medium: 560, large: 800 };
+  const VIDEO_SHAPES = { wide: [16, 9], tall: [9, 16], classic: [4, 3], square: [1, 1] };
+  const videoFrame = (src, title) => `<iframe src="${esc(src)}" title="${esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture; web-share" allowfullscreen></iframe>`;
+  function videosHTML(list) {
+    const html = (list || []).filter(v => v && v.visible !== false).map(v => {
+      const yt = youtube(v.url); if (!yt) return '';
+      const width = v.size === 'full' ? '100%' : (v.size === 'custom' ? Math.max(200, Math.min(1920, +v.width || 560)) : VIDEO_SIZES[v.size] || VIDEO_SIZES.medium) + 'px';
+      const [w, h] = Object.hasOwn(VIDEO_SHAPES, v.shape) ? VIDEO_SHAPES[v.shape] : VIDEO_SHAPES.wide;
+      const q = ['rel=0', 'playsinline=1'];
+      if (yt.start) q.push('start=' + yt.start);
+      // Browsers only let a video start by itself when it is muted.
+      if (v.autoplay) q.push('autoplay=1', 'mute=1');
+      const src = `https://www.youtube-nocookie.com/embed/${yt.id}?${q.join('&')}`, title = v.title || 'Video';
+      const align = ['left', 'right'].includes(v.align) ? v.align : 'center';
+      return `<figure class="video at-${align}" style="--vw:${width};--vr:${w}/${h}">
+        <div class="video-box"${v.autoplay ? ` data-autoplay="${esc(src)}" data-title="${esc(title)}"` : ''}>${v.autoplay ? '' : videoFrame(src, title)}</div>
+        ${v.title ? `<figcaption>${esc(v.title)}</figcaption>` : ''}</figure>`;
+    }).join('');
+    return html ? `<div class="videos">${html}</div>` : '';
+  }
+  // Autoplay videos start when at least half of the player is on screen (a YouTube rule).
+  let videoIO;
+  function startVideos(root) {
+    if (videoIO) videoIO.disconnect();
+    const boxes = root.querySelectorAll('.video-box[data-autoplay]');
+    const play = (b) => { b.innerHTML = videoFrame(b.dataset.autoplay, b.dataset.title); };
+    if (!('IntersectionObserver' in window)) { boxes.forEach(play); return; }
+    videoIO = new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .5) { videoIO.unobserve(e.target); play(e.target); } }), { threshold: .5 });
+    boxes.forEach(b => videoIO.observe(b));
+  }
+
+  global.PF = { youtube, videosHTML, startVideos, SITE, SIGNIN_ORIGINAL, SIGNIN_RULES, loadSignIn, FRAMES, esc, safeUrl, md, inline, slugify, icon, SOCIAL_NETWORKS, FONTS, PRESETS, LAYOUTS, HEROES, CV_SECTIONS, CV_TEMPLATES, CV_DEFAULTS, cvConfig, key, DRAFT_KEY: key('portfolio-admin-draft') };
 })(window);

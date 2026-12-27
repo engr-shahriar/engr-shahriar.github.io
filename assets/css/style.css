@@ -526,3 +526,12 @@ html[data-layout="fullpage"].on-home { scroll-snap-type: y proximity; }
 .framed[data-frame="offset"][data-frame] img { border: 3px solid var(--text); box-shadow: 12px 12px 0 var(--accent); }
 .framed[data-frame="polaroid"][data-frame] img { border: 12px solid #fff; border-bottom-width: 48px; transform: rotate(-2deg); }
 .framed[data-frame="none"][data-frame] img { box-shadow: none; }
+
+/* YouTube videos: width and shape come from the editor */
+.videos { display: flex; flex-wrap: wrap; gap: 1.5rem; width: 100%; }
+.video { width: min(100%, var(--vw)); max-width: calc(85vh * (var(--vr))); margin: 0 auto; }
+.video.at-left { margin-left: 0; } .video.at-right { margin-right: 0; }
+.video-box { aspect-ratio: var(--vr); background: #000; border-radius: calc(var(--radius) * .7); overflow: hidden; }
+.video-box iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video figcaption { margin-top: .6rem; text-align: center; font-size: .95rem; color: var(--muted); }
+.home-sec .videos, .prose + .videos, .videos + .prose, .videos + .work-hero, .chips + .videos { margin-top: 1.5rem; }

@@ -78,6 +78,17 @@ New images upload when you press **Publish**.
 
 **Photo frames:** Home page and About each have a **Photo frame** choice under the photo (blob, circle, ring, arch, hexagon and more). “From the theme” follows the theme.
 
+## YouTube videos
+
+Any page can show YouTube videos that play right there. Public and **unlisted** videos work; private ones do not.
+
+- **On the home page:** **Home page** → *Sections on the home page* → **＋ Add a video**, then move it with **↑ ↓**.
+- **On any other page:** open that page's section and use its **🎬 Videos** box. Each project and each extra page has its own list too.
+
+For each video, paste the link and choose the size (small, medium, large, full width, or your own width in pixels), the shape, the position and a caption. Visitors can open it full screen from the player.
+
+**Autoplay** is a switch on each video. Browsers only let videos start by themselves without sound, so an autoplay video starts muted.
+
 ## Home page: short versions with buttons
 
 The home page shows a short version of every section. Inside each section, the **Show on home page** switch on an item decides whether it appears there, and the **Short summary** is what the home page shows. Each home card has a **More details** link that opens the full entry on its own page. Under **Home page → Sections on the home page** you can reorder sections, hide them, and add, rename or remove the buttons under each one (for example "Experience details" and "Education details").

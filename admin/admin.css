@@ -205,3 +205,10 @@ fieldset.group > legend { font-weight: 700; font-size: .95rem; margin-bottom: .7
 .x-code { position: relative; margin-top: .5rem; }
 .x-code pre { background: #111827; color: #e5e7eb; border-radius: 10px; padding: 2.6rem .9rem .9rem; overflow-x: auto; font-size: .8rem; line-height: 1.5; }
 .x-code .btn { position: absolute; top: .5rem; right: .5rem; }
+
+/* YouTube link check */
+.yt-ok { display: flex; align-items: center; gap: .75rem; margin-top: .5rem; font-size: .85rem; }
+.yt-ok img { width: 128px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: #e5e7eb; flex: none; }
+.yt-bad { margin-top: .5rem; font-size: .85rem; color: #b42318; font-weight: 600; }
+.add-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .5rem; margin-top: .6rem; }
+.add-row .add-btn { margin-top: 0; }
