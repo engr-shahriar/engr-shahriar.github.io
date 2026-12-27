@@ -254,6 +254,25 @@
             "link": "#/contact"
           }
         ]
+      },
+      {
+        "key": "video",
+        "title": "Heading on the home page",
+        "subtitle": "Line under the heading",
+        "visible": true,
+        "limit": 0,
+        "buttons": [],
+        "videos": [
+          {
+            "url": "https://www.youtube.com/watch?v=SHpHiXP95kY&list=PLg0aIEZqAwfjWyLR-wJwb4ExB6cj6jQZD&index=1",
+            "title": "Caption under the video",
+            "size": "medium",
+            "shape": "wide",
+            "align": "center",
+            "autoplay": true,
+            "visible": true
+          }
+        ]
       }
     ]
   },
